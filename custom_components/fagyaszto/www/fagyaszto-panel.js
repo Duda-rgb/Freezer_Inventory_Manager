@@ -3,6 +3,31 @@
   "use strict";
   const categories = ["Húsfélék", "Zöldségek", "Gyümölcsök", "Pékáru", "Készételek", "Tejtermékek", "Egyéb"];
   const units = ["csomag", "db", "kg", "g", "liter", "adag"];
+
+  // Home Assistant may reject callApi() with a structured error object,
+  // not a native Error. Convert its common response shapes into readable text.
+  const errorMessage = (error) => {
+    const seen = new Set();
+    const extract = (value, depth = 0) => {
+      if (value == null || depth > 4) return "";
+      if (typeof value === "string") return value.trim();
+      if (typeof value === "number") return String(value);
+      if (typeof value !== "object" || seen.has(value)) return "";
+      seen.add(value);
+
+      if (typeof value.message === "string" && value.message.trim()) return value.message.trim();
+      for (const key of ["error", "body", "data", "response", "detail", "reason"]) {
+        const result = extract(value[key], depth + 1);
+        if (result) return result;
+      }
+      if (typeof value.status === "number" || typeof value.status_code === "number") {
+        return "Home Assistant API-hiba (HTTP " + (value.status || value.status_code) + ").";
+      }
+      return "";
+    };
+
+    return extract(error) || "Ismeretlen hiba történt. Ellenőrizd a Home Assistant naplóját.";
+  };
   const today = () => {
     const d = new Date();
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -40,14 +65,14 @@
         this.items = data.items || [];
         this.log = data.log || [];
         this.error = "";
-      } catch (e) { this.error = e.message || String(e); }
+      } catch (e) { this.error = errorMessage(e); }
       this.render();
     }
     async run(fn) {
       if (this.busy) return;
       this.busy = true; this.render();
       try { await fn(); await this.refresh(); }
-      catch (e) { this.error = e.message || String(e); this.render(); }
+      catch (e) { this.error = errorMessage(e); this.render(); }
       finally { this.busy = false; this.render(); }
     }
     render() {
@@ -168,7 +193,7 @@
         if(!Array.isArray(items)||!Array.isArray(log))throw new Error("A fájl nem megfelelő fagyasztómentés.");
         if(!confirm("A jelenlegi készlet és napló lecserélődik. Folytatod?"))return;
         await this.run(()=>this.api("POST","/import",{items,log}));
-      } catch(err) {alert("Nem sikerült visszatölteni: "+(err.message||err));}
+      } catch(err) {alert("Nem sikerült visszatölteni: " + errorMessage(err));}
       finally {e.target.value="";}
     }
   }
