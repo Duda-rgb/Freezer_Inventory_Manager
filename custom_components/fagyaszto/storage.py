@@ -104,7 +104,7 @@ class InventoryStore:
         async with self._lock:
             candidate = deepcopy(self._data)
             mutator(candidate)
-            candidate["schema_version"] = 1
+            candidate["schema_version"] = 2
             candidate["log"] = candidate.get("log", [])[-5000:]
             candidate["updated_at"] = utc_now()
             await self._store.async_save(candidate)
