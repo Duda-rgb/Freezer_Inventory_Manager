@@ -4,6 +4,12 @@ A small, self-contained freezer inventory manager for Home Assistant. The interf
 
 [Magyar leírás](#magyar-leírás)
 
+## Interface preview
+
+The image below is an illustrative preview of the Home Assistant panel and its main controls.
+
+![Freezer Inventory Manager – Home Assistant interface preview](docs/freezer-inventory-preview.svg)
+
 ## Features
 
 - Add, edit, and delete products.
@@ -61,6 +67,12 @@ The repository runs Home Assistant `hassfest` and Marketplace validation on push
 ## Magyar leírás
 
 A Freezer Inventory Manager egy egyszerű, saját Home Assistant-példányon futó fagyasztó-készletnyilvántartó. A kezelőfelület külön menüpontként jelenik meg a Home Assistant oldalsávjában.
+
+### A kezelőfelület előnézete
+
+Az alábbi kép a Home Assistantban megjelenő kezelőfelületet és annak fő funkcióit mutatja be.
+
+![Freezer Inventory Manager – kezelőfelület előnézete](docs/freezer-inventory-preview.svg)
 
 ### Funkciók
 
