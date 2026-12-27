@@ -90,7 +90,7 @@ Az alábbi kép a Home Assistantban megjelenő kezelőfelületet és annak fő f
 
 ### Adattárolás és biztonság
 
-A készlet a Home Assistant saját, verziózott `.storage` adattárolójába kerül: `/config/.storage/fagyaszto_inventory`. A böngésző nem használ `localStorage`-ot a készletadatok tárolására. Minden API-végpont Home Assistant-hitelesítést követel. Készletadat nem kerül a GitHubra vagy külső szolgáltatóhoz.
+A készlet a Home Assistant saját, verziózott `.storage` adattárolójába kerül: `/config/.storage/fagyaszto_inventory`. A böngésző `localStorage`-ot kizárólag a félbehagyott űrlap piszkozatának megőrzésére használja; a készletadatok továbbra is kizárólag a Home Assistant tárhelyére kerülnek. Minden API-végpont Home Assistant-hitelesítést követel. Készletadat nem kerül a GitHubra vagy külső szolgáltatóhoz.
 
 A Marketplace egyedi repozitóriumként nyilvános GitHub-tárolót igényel. Ez a program forráskódját teszi nyilvánossá, nem a fagyasztó tartalmát.
 
@@ -123,11 +123,12 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
 
-## Version 1.2.9
+## Version 1.2.10
 
-- Removed blur-triggered view updates that could fire unexpectedly when moving between controls in mobile WebViews.
-- Persists the complete unfinished form draft on the current device and restores it if Home Assistant remounts or reloads the panel.
-- Clears the local draft only after a successful save or explicit cancellation.
+- Background data refreshes no longer modify any product form control or native selector.
+- Freezer options are synchronized separately and only when the freezer selector is not active.
+- Input and change events are captured in the capture phase; the changed control's value is explicitly preserved in the complete local draft.
+- Changing the freezer or category no longer triggers form replacement or a background form-select refresh.
 
 ## Version 1.2.8
 
