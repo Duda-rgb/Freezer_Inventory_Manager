@@ -9,5 +9,16 @@
     "abort": {
       "already_configured": "A Freezer Inventory Manager már telepítve van."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gemini AI receptajánló",
+        "description": "Add meg a Google AI Studio felületén létrehozott Gemini API-kulcsot. A kulcsot csak a Home Assistant szerver használja. A receptgenerálás kizárólag a Freezer Inventory Manager felületén lévő gomb kézi megnyomásakor indul el.",
+        "data": {
+          "gemini_api_key": "Gemini API-kulcs"
+        }
+      }
+    }
   }
 }
