@@ -111,6 +111,11 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
 
+## Version 1.2.1
+
+- Fixed duplicated `/api/` prefix in frontend requests, which caused API requests to return 404.
+- Updated the frontend asset version to invalidate cached JavaScript.
+
 ## Version 1.2.0
 
 - Added a plus button next to the product freezer selector to create a freezer with a custom name.
