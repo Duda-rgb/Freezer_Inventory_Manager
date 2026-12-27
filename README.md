@@ -123,6 +123,13 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
 
+## Version 1.2.11
+
+- Reconnecting the panel no longer rebuilds an existing form.
+- No panel DOM region or form selector is updated while any form input or native selector is active.
+- Deferred freezer-option synchronization and data-view updates run only after focus has left the entire form.
+- Form drafts are saved to both local storage and session storage for improved resilience in embedded mobile browsers.
+
 ## Version 1.2.10
 
 - Background data refreshes no longer modify any product form control or native selector.
