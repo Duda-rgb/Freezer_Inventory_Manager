@@ -40,6 +40,7 @@
       this.items = [];
       this.freezers = [];
       this.freezerFilter = "";
+      this.selectedFreezerId = "";
       this.log = [];
       this.hass = null;
       this.editing = null;
@@ -95,6 +96,7 @@
           .layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start}
           .panel{padding:16px;min-width:0}.panel h2{font-size:18px;margin:0 0 12px}
           label{display:block;font-size:13px;color:var(--secondary-text-color);margin:10px 0 5px}
+          .freezer-label{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.freezer-label label{margin:0 0 5px}.add-freezer{width:30px;height:30px;padding:0;border-radius:50%;font-size:22px;line-height:1;background:var(--primary-color);color:white;margin-bottom:4px}
           input,select{width:100%;min-height:42px;padding:9px 10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}
           .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
           button{border:0;border-radius:8px;padding:10px 12px;background:var(--secondary-background-color);color:var(--primary-text-color);font:600 13px inherit;cursor:pointer}
@@ -124,7 +126,7 @@
               <label>Termék neve</label><input name="name" maxlength="70" required placeholder="pl. Csirkemell" value="${esc(this.form?.name||"")}" />
               <div class="grid"><div><label>Mennyiség</label><input name="qty" type="number" min="0.001" max="1000000000" step="0.001" required value="${esc(this.form?.qty||1)}"></div>
               <div><label>Mértékegység</label><select name="unit">${units.map(x=>'<option '+((this.form?.unit||"csomag")===x?"selected":"")+'>'+x+'</option>').join("")}</select></div></div>
-              <label>Fagyasztó</label><select name="freezer_id">${this.freezers.map(x=>'<option value="'+esc(x.id)+'" '+((this.form?.freezer_id||this.freezerFilter||this.freezers[0]?.id)===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select>
+              <div class="freezer-label"><label>Fagyasztó</label><button type="button" class="add-freezer" id="addFreezer" title="Új fagyasztó felvétele" aria-label="Új fagyasztó felvétele">+</button></div><select name="freezer_id">${this.freezers.map(x=>'<option value="'+esc(x.id)+'" '+((this.form?.freezer_id||this.selectedFreezerId||this.freezerFilter||this.freezers[0]?.id)===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select>
               <label>Kategória</label><select name="category">${categories.map(x=>'<option '+((this.form?.category||"Egyéb")===x?"selected":"")+'>'+x+'</option>').join("")}</select>
               <div class="grid"><div><label>Betárolás dátuma</label><input name="stored" type="date" value="${esc(this.form?.stored||today())}"></div>
               <div><label>Minőségmegőrzés</label><input name="bestBefore" type="date" value="${esc(this.form?.bestBefore||"")}"></div></div>
@@ -145,6 +147,7 @@
       $("#form").addEventListener("submit", e => this.save(e));
       $("#cancel")?.addEventListener("click", () => {this.editing=null;this.form=null;this.render();});
       $("#freezerFilter").addEventListener("change", e => {this.freezerFilter=e.target.value;this.renderList();});
+      $("#addFreezer").addEventListener("click", () => this.addFreezer());
       $("#search").addEventListener("input", e => {this.search=e.target.value;this.renderList();});
       $("#filter").addEventListener("change", e => {this.filter=e.target.value;this.renderList();});
       $("#export").addEventListener("click", () => this.exportData());
@@ -167,6 +170,18 @@
       const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const rows=[...this.log].slice(-30).reverse();
       root.innerHTML=rows.length?rows.map(x=>'<div class="logrow">'+esc(x.at?new Date(x.at).toLocaleString("hu-HU"):"")+' · '+esc(labels[x.action]||"Művelet")+' · '+esc(x.name||"Termék")+(x.qty!==undefined?' · '+esc(x.qty)+' '+esc(x.unit||""):"")+'</div>').join(""):'<div class="muted">Még nincs naplózott készletmozgás.</div>';
+    }
+    async addFreezer() {
+      const raw = prompt("Add meg az új fagyasztó nevét (legfeljebb 40 karakter):");
+      if (raw === null) return;
+      const name = raw.trim();
+      if (!name) { alert("A fagyasztó neve nem lehet üres."); return; }
+      if (name.length > 40) { alert("A fagyasztó neve legfeljebb 40 karakter lehet."); return; }
+      await this.run(async () => {
+        const result = await this.api("POST", "/freezers", {name});
+        this.selectedFreezerId = result.freezer.id;
+        this.freezerFilter = "";
+      });
     }
     async save(e) {
       e.preventDefault(); const f=new FormData(e.target);
