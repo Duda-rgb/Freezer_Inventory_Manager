@@ -123,6 +123,12 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
 
+## Version 1.2.12
+
+- Mobile form events update only the control that actually changed; other controls are not reread during native picker changes.
+- Background freezer-selector synchronization is locked from the first user interaction.
+- Form draft persistence is centralized and preserves the newly selected freezer after creating a location.
+
 ## Version 1.2.11
 
 - Reconnecting the panel no longer rebuilds an existing form.
