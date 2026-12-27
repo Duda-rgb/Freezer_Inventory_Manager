@@ -1,0 +1,90 @@
+"""Freezer Inventory Manager integration for Home Assistant."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from homeassistant.components import frontend, panel_custom
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
+
+from .const import (
+    DOMAIN,
+    PANEL_ICON,
+    PANEL_MODULE_URL,
+    PANEL_NAME,
+    PANEL_TITLE,
+    PANEL_URL_PATH,
+)
+from .http import (
+    FagyasztoCollectionView,
+    FagyasztoImportView,
+    FagyasztoItemView,
+    FagyasztoTakeView,
+)
+from .storage import InventoryStore
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the static frontend file and authenticated API views."""
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    if domain_data.get("views_registered"):
+        return True
+
+    panel_file = Path(__file__).parent / "www" / "fagyaszto-panel.js"
+    await hass.http.async_register_static_paths(
+        [
+            StaticPathConfig(
+                "/fagyaszto/fagyaszto-panel.js",
+                str(panel_file),
+                cache_headers=False,
+            )
+        ]
+    )
+
+    store = InventoryStore(hass)
+    await store.async_load()
+    domain_data["store"] = store
+
+    for view in (
+        FagyasztoCollectionView(store),
+        FagyasztoItemView(store),
+        FagyasztoTakeView(store),
+        FagyasztoImportView(store),
+    ):
+        hass.http.register_view(view)
+
+    domain_data["views_registered"] = True
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Register the sidebar panel for the configured integration."""
+    if DOMAIN not in hass.data or "store" not in hass.data[DOMAIN]:
+        await async_setup(hass, {})
+
+    if not frontend.async_panel_exists(hass, PANEL_URL_PATH):
+        await panel_custom.async_register_panel(
+            hass,
+            webcomponent_name=PANEL_NAME,
+            frontend_url_path=PANEL_URL_PATH,
+            sidebar_title=PANEL_TITLE,
+            sidebar_icon=PANEL_ICON,
+            module_url=PANEL_MODULE_URL,
+            config={},
+            require_admin=False,
+            trust_external=False,
+            handle_safe_area=True,
+        )
+
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Remove the sidebar panel when the integration is unloaded."""
+    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+    return True
