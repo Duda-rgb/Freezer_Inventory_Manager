@@ -1,3 +1,8 @@
+## 1.2.9 – 2026-12-27
+- A mezők közötti fókuszváltáskor már nem indul függőben lévő nézetfrissítés; mobilos WebView esetén ez korábban váratlan újrarenderelést válthatott ki.
+- A teljes, félbehagyott űrlap tartalma az adott eszköz böngészőjében megőrződik, és panel-újrabetöltés után visszaáll.
+- A piszkozat csak sikeres mentés vagy a Mégse gomb megnyomása után törlődik.
+
 ## 1.2.8 – 2026-12-27
 - Mobilon és tableten a felület adatfrissítései elhalasztódnak, amíg egy űrlapmező vagy natív legördülő lista fókuszban van.
 - A mezők értékét közvetlenül az eseményből menti a program; gépelés közben nem hoz létre `FormData` objektumot.
