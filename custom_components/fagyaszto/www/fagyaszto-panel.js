@@ -270,11 +270,6 @@
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
             <div class="stat"><b>${old}</b><span class="muted">Lejárt tétel</span></div>
           </section>
-          <section class="panel recipe-panel">
-            <div class="recipe-head"><div><h2 style="margin:0">Gemini AI receptajánló</h2><div class="muted">Kizárólag a teljes egészében rendelkezésre álló alapanyagokból.</div></div><button class="primary" id="generateRecipes" type="button" ${this.recipesBusy?"disabled":""}>${this.recipesBusy?"Receptek készülnek…":"Receptek generálása"}</button></div>
-            <div class="muted recipe-status" id="recipeStatus">A receptgenerálás nem automatikus. Csak a gomb megnyomásakor indul el.</div>
-            <div id="recipeResults"></div>
-          </section>
           ${this.error?'<div class="error">'+esc(this.error)+'</div>':""}
           <section class="layout">
             <form class="panel" id="form">
@@ -296,6 +291,11 @@
               <div class="toolbar" style="margin-top:14px"><button id="export">JSON mentés</button><button id="import">Mentés visszatöltése</button><input id="file" type="file" accept="application/json,.json" hidden></div>
               <div class="muted">A visszatöltés a jelenlegi készletet lecseréli.</div>
             </section>
+          </section>
+          <section class="panel recipe-panel">
+            <div class="recipe-head"><div><h2 style="margin:0">Gemini AI receptajánló</h2><div class="muted">Kizárólag a teljes egészében rendelkezésre álló alapanyagokból.</div></div><button class="primary" id="generateRecipes" type="button" ${this.recipesBusy?"disabled":""}>${this.recipesBusy?"Receptek készülnek…":"Receptek generálása"}</button></div>
+            <div class="muted recipe-status" id="recipeStatus">A receptgenerálás nem automatikus. Csak a gomb megnyomásakor indul el.</div>
+            <div id="recipeResults"></div>
           </section>
           <section class="panel log"><h2>Legutóbbi készletmozgások</h2><div id="logs"></div></section>
         </main>`;
