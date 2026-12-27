@@ -184,28 +184,25 @@
     }
     captureForm(event) {
       const form = this.shadowRoot.querySelector("#form");
-      if (!form) return;
-      const values = {...(this.form || {})};
-      // Read the complete form, then explicitly take the changed control's
-      // value. This prevents a mobile select's just-chosen value from being
-      // overwritten by a stale value read from another control.
-      for (const field of Array.from(form.elements)) {
-        if (!field.name || field.type === "submit" || field.type === "button") continue;
-        values[field.name] = field.value;
-      }
       const changed = event?.target;
-      if (changed?.name && changed.form === form) values[changed.name] = changed.value;
-      this.form = values;
-      if (changed?.name === "freezer_id" || values.freezer_id) {
-        this.selectedFreezerId = values.freezer_id || "";
+      if (!form || !changed?.name || changed.form !== form ||
+          changed.type === "submit" || changed.type === "button") return;
+
+      // Update ONLY the control that actually changed. Reading every form
+      // element during a mobile native-select change can return stale values
+      // for other controls and overwrite the user's previously entered data.
+      this.form = {...(this.form || {}), [changed.name]: changed.value};
+      if (changed.name === "freezer_id") {
+        this.selectedFreezerId = changed.value || "";
       }
+      this.persistFormDraft();
+    }
+    persistFormDraft() {
       const draft = JSON.stringify({
-        form: this.form,
+        form: this.form || {},
         editing: this.editing,
         selectedFreezerId: this.selectedFreezerId
       });
-      // Keep both persistent and tab-session copies. The second copy is a
-      // fallback for embedded mobile browsers with restricted local storage.
       try { localStorage.setItem("fagyaszto_inventory_form_draft_v1", draft); } catch (_) {}
       try { sessionStorage.setItem("fagyaszto_inventory_form_draft_v1", draft); } catch (_) {}
     }
@@ -280,21 +277,16 @@
           <section class="panel log"><h2>Legutóbbi készletmozgások</h2><div id="logs"></div></section>
         </main>`;
       const $ = s => this.shadowRoot.querySelector(s);
-      // Freeze background selector synchronization as soon as a native selector is opened.
-      // Mobile WebViews can report no activeElement while the native picker is visible.
-      $("#form").addEventListener("pointerdown", e => {
-        if (e.target?.closest?.("select")) this.formInteractionStarted = true;
-      }, true);
-      $("#form").addEventListener("touchstart", e => {
-        if (e.target?.closest?.("select")) this.formInteractionStarted = true;
-      }, {capture:true, passive:true});
-      $("#form").addEventListener("keydown", e => {
-        if (e.target?.tagName === "SELECT") this.formInteractionStarted = true;
-      }, true);
-      // Capture-phase listeners record native input/select changes before
-      // any other listener can trigger a Home Assistant view update.
-      $("#form").addEventListener("input", e => this.captureForm(e), true);
-      $("#form").addEventListener("change", e => this.captureForm(e), true);
+      // Lock background form synchronization on the FIRST user interaction.
+      // Some mobile WebViews hide the native picker from shadowRoot.activeElement.
+      const markFormInteraction = () => { this.formInteractionStarted = true; };
+      for (const eventName of ["pointerdown", "mousedown", "touchstart", "focusin", "click", "keydown"]) {
+        $("#form").addEventListener(eventName, markFormInteraction, {capture:true, passive:eventName==="touchstart"});
+      }
+      // Persist only the field that emitted the event; never reread other
+      // controls while a native mobile picker is committing its selection.
+      $("#form").addEventListener("input", e => { markFormInteraction(); this.captureForm(e); }, true);
+      $("#form").addEventListener("change", e => { markFormInteraction(); this.captureForm(e); }, true);
       $("#form").addEventListener("submit", e => this.save(e));
       $("#cancel")?.addEventListener("click", () => {
         this.editing = null;
