@@ -89,7 +89,7 @@
           :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Roboto,Arial,sans-serif)}
           *{box-sizing:border-box}.wrap{max-width:1100px;margin:auto;padding:22px 16px 48px}
           header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-          h1{font-size:28px;margin:0}.muted{color:var(--secondary-text-color);font-size:13px}
+          h1{font-size:28px;margin:0}.muted{color:var(--secondary-text-color);font-size:13px}.hero{width:100%;height:clamp(145px,20vw,220px);object-fit:cover;object-position:center 52%;display:block;border-radius:16px;margin:18px 0 20px;border:1px solid var(--divider-color)}
           .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
           .stat,.panel,.item{background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--divider-color);border-radius:14px}
           .stat{padding:14px}.stat b{display:block;font-size:23px;color:var(--primary-color)}
@@ -113,7 +113,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>❄ Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header>
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.3" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
