@@ -238,7 +238,7 @@
             <form class="panel" id="form">
               <h2 id="formTitle">${this.editing?"Termék szerkesztése":"Új termék felvétele"}</h2>
               <label>Termék neve</label><input name="name" maxlength="70" required placeholder="pl. Csirkemell" value="${esc(this.form?.name||"")}" />
-              <div class="grid"><div><label>Mennyiség</label><input name="qty" type="number" min="0.001" max="1000000000" step="0.001" required value="${esc(this.form?.qty||1)}"></div>
+              <div class="grid"><div><label>Mennyiség</label><input name="qty" type="number" min="0.001" max="1000000000" step="0.001" required value="${esc(this.form?.qty ?? 1)}"></div>
               <div><label>Mértékegység</label><select name="unit">${units.map(x=>'<option '+((this.form?.unit||"csomag")===x?"selected":"")+'>'+x+'</option>').join("")}</select></div></div>
               <div class="freezer-label"><label>Fagyasztó</label><button type="button" class="add-freezer" id="addFreezer" title="Új fagyasztó felvétele" aria-label="Új fagyasztó felvétele">+</button></div><select name="freezer_id">${this.freezers.filter(x=>!x.legacy).map(x=>'<option value="'+esc(x.id)+'" '+((((this.form?.freezer_id && this.freezers.some(x=>x.id===this.form.freezer_id&&!x.legacy))?this.form.freezer_id:(this.selectedFreezerId||this.freezerFilter||this.freezers.find(x=>!x.legacy)?.id)))===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select>
               <label>Kategória</label><select name="category">${categories.map(x=>'<option '+((this.form?.category||"Egyéb")===x?"selected":"")+'>'+x+'</option>').join("")}</select>
