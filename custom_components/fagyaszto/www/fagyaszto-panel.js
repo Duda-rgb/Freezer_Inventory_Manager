@@ -10,16 +10,28 @@
     const seen = new Set();
     const extract = (value, depth = 0) => {
       if (value == null || depth > 4) return "";
-      if (typeof value === "string") return value.trim();
+      if (typeof value === "string") {
+        const trimmed = value.trim();
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            const nested = extract(parsed, depth + 1);
+            if (nested) return nested;
+          } catch (_) {}
+        }
+        return trimmed;
+      }
       if (typeof value === "number") return String(value);
       if (typeof value !== "object" || seen.has(value)) return "";
       seen.add(value);
 
-      if (typeof value.message === "string" && value.message.trim()) return value.message.trim();
-      for (const key of ["error", "body", "data", "response", "detail", "reason"]) {
+      // Prefer the structured response body over Home Assistant's generic
+      // "Response error: 502" message so upstream API diagnostics stay visible.
+      for (const key of ["body", "data", "response", "error", "detail", "reason"]) {
         const result = extract(value[key], depth + 1);
         if (result) return result;
       }
+      if (typeof value.message === "string" && value.message.trim()) return value.message.trim();
       if (typeof value.status === "number" || typeof value.status_code === "number") {
         return "Home Assistant API-hiba (HTTP " + (value.status || value.status_code) + ").";
       }
