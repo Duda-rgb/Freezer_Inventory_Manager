@@ -121,11 +121,6 @@
       const filter = this.shadowRoot.querySelector("#freezerFilter");
       if (filter) {
         const current = this.freezerFilter;
-        const options = ['<option value="">Minden fagyasztó</option>', ...this.freezers.filter(x => !x.legacy).map(x => {
-          const option = document.createElement("option");
-          option.value = x.id; option.textContent = x.name;
-          return option;
-        })];
         const expected = this.freezers.filter(x => !x.legacy);
         if (filter.options.length !== expected.length + 1 ||
             expected.some((x, i) => filter.options[i + 1]?.value !== x.id || filter.options[i + 1]?.textContent !== x.name)) {
