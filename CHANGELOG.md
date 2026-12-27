@@ -1,3 +1,8 @@
+## 1.2.7 – 2026-12-27
+- A frissítés már nem építi újra a teljes felületet háttéradat-frissítéskor vagy mentési állapotváltáskor; a fókuszban lévő űrlapmező és natív legördülő lista DOM-eleme változatlan marad.
+- A fagyasztóválasztók adatai helyben frissülnek, a kiválasztott érték megőrzésével.
+- Mentés után csak a sikeres beküldést követően épül újra az űrlap.
+
 ## 1.2.6 – 2026-12-27
 - A 10 másodperces automatikus teljes panelfrissítés kikapcsolva; mobilon nem zárja be gépelés közben a billentyűzetet vagy a fagyasztóválasztót.
 - A készletműveletek után továbbra is automatikus frissítés történik.
