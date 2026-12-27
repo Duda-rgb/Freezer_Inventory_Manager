@@ -111,6 +111,11 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
 
+## Version 1.2.3
+
+- Added custom freezer inventory hero artwork to the Home Assistant panel.
+- Added a freezer-specific sidebar icon.
+
 ## Version 1.2.2
 
 - Removed automatic default freezer locations. Users create and name their own freezers with the plus button.
