@@ -1,3 +1,9 @@
+## 1.2.2 — 2026-12-27
+
+- Removed the two automatically created default freezer locations; users now create their own named locations.
+- Preserved products assigned to legacy default freezers and move them to the first user-created freezer.
+- Updated storage migration and frontend cache version.
+
 ## 1.2.1 — 2026-12-27
 
 - Fixed the frontend API path: Home Assistant `hass.callApi()` already adds the `/api/` prefix, so the panel now passes `fagyaszto/...` rather than `/api/fagyaszto/...`.
