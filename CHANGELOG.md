@@ -1,3 +1,11 @@
+## 1.3.0 – 2026-12-27
+- Új, opcionális Gemini AI receptajánló, amely kizárólag a felhasználó kézi gombnyomására indul el; nincs automatikus vagy időzített generálás.
+- A Gemini csak kézi kéréskor kapja meg az összes fagyasztó aktív készlettételeinek nevét, mennyiségét, mértékegységét, kategóriáját és a fagyasztó nevét.
+- A készletmozgási napló és a termékazonosítók nem kerülnek továbbításra.
+- Szerveroldali ellenőrzés utasítja el a hiányzó hozzávalót vagy elégtelen készletmennyiséget tartalmazó recepteket.
+- Teljes, magyar nyelvű receptkártyák mennyiségekkel, elkészítési lépésekkel, idővel, adaggal és a hozzávalók fagyasztóhelyével.
+- Jelszóként maszkolt Gemini API-kulcs beállítási lehetőség az integráció opcióiban; a kulcsot csak a backend használja.
+
 ## 1.2.12 – 2026-12-27
 - A mobilos űrlapmezők változásakor már kizárólag a ténylegesen módosított mező kerül mentésre; a többi mező értékét nem olvassa vissza a program a natív választó bezárásakor.
 - Az első felhasználói interakciótól kezdve a háttérfrissítés nem szinkronizálja újra az űrlap fagyasztóválasztóját.
