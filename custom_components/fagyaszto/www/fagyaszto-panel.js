@@ -1,0 +1,176 @@
+/* Freezer Inventory Manager - Home Assistant panel. */
+(() => {
+  "use strict";
+  const categories = ["Húsfélék", "Zöldségek", "Gyümölcsök", "Pékáru", "Készételek", "Tejtermékek", "Egyéb"];
+  const units = ["csomag", "db", "kg", "g", "liter", "adag"];
+  const today = () => {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  };
+  class FreezerInventoryPanel extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({mode:"open"});
+      this.items = [];
+      this.log = [];
+      this.hass = null;
+      this.editing = null;
+      this.busy = false;
+    }
+    set hass(value) {
+      this._hass = value;
+      if (value && !this.loaded) { this.loaded = true; this.refresh(); }
+    }
+    get hass() { return this._hass; }
+    connectedCallback() {
+      this.render();
+      this.timer = setInterval(() => {
+        if (this.hass && !this.busy && document.visibilityState === "visible") this.refresh();
+      }, 10000);
+    }
+    disconnectedCallback() { clearInterval(this.timer); }
+    async api(method, path, body) {
+      if (!this.hass) throw new Error("A Home Assistant kapcsolat nem érhető el.");
+      return this.hass.callApi(method, "/api/fagyaszto" + path, body);
+    }
+    async refresh() {
+      try {
+        const data = await this.api("GET", "/items");
+        this.items = data.items || [];
+        this.log = data.log || [];
+        this.error = "";
+      } catch (e) { this.error = e.message || String(e); }
+      this.render();
+    }
+    async run(fn) {
+      if (this.busy) return;
+      this.busy = true; this.render();
+      try { await fn(); await this.refresh(); }
+      catch (e) { this.error = e.message || String(e); this.render(); }
+      finally { this.busy = false; this.render(); }
+    }
+    render() {
+      const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const active = this.items.filter(x => Number(x.qty) > 0);
+      const total = active.reduce((s,x) => s + Number(x.qty), 0);
+      const old = active.filter(x => x.bestBefore && x.bestBefore < today()).length;
+      this.shadowRoot.innerHTML = `
+        <style>
+          :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Roboto,Arial,sans-serif)}
+          *{box-sizing:border-box}.wrap{max-width:1100px;margin:auto;padding:22px 16px 48px}
+          header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+          h1{font-size:28px;margin:0}.muted{color:var(--secondary-text-color);font-size:13px}
+          .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+          .stat,.panel,.item{background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--divider-color);border-radius:14px}
+          .stat{padding:14px}.stat b{display:block;font-size:23px;color:var(--primary-color)}
+          .layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start}
+          .panel{padding:16px;min-width:0}.panel h2{font-size:18px;margin:0 0 12px}
+          label{display:block;font-size:13px;color:var(--secondary-text-color);margin:10px 0 5px}
+          input,select{width:100%;min-height:42px;padding:9px 10px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}
+          .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+          button{border:0;border-radius:8px;padding:10px 12px;background:var(--secondary-background-color);color:var(--primary-text-color);font:600 13px inherit;cursor:pointer}
+          button.primary{background:var(--primary-color);color:white}.danger{color:var(--error-color)}
+          button:disabled{opacity:.5;cursor:wait}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+          .toolbar input{flex:1;min-width:140px}.list{display:grid;gap:8px}
+          .item{padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+          .name{font-weight:700;font-size:16px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--secondary-text-color);margin-top:5px;line-height:1.5}
+          .qty{font-size:18px;font-weight:700;color:var(--primary-color);white-space:nowrap;text-align:right}
+          .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px}
+          .error{background:color-mix(in srgb,var(--error-color) 12%,transparent);border:1px solid var(--error-color);padding:10px;border-radius:8px;margin:12px 0}
+          .empty{padding:22px;text-align:center;border:1px dashed var(--divider-color);border-radius:10px;color:var(--secondary-text-color)}
+          .expired{color:var(--error-color);font-weight:600}.log{margin-top:14px}.logrow{font-size:12px;color:var(--secondary-text-color);padding:7px 0;border-bottom:1px solid var(--divider-color)}
+          @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
+        </style>
+        <main class="wrap">
+          <header><div><h1>❄ Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header>
+          <section class="stats">
+            <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
+            <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
+            <div class="stat"><b>${old}</b><span class="muted">Lejárt tétel</span></div>
+          </section>
+          ${this.error?'<div class="error">'+esc(this.error)+'</div>':""}
+          <section class="layout">
+            <form class="panel" id="form">
+              <h2 id="formTitle">${this.editing?"Termék szerkesztése":"Új termék felvétele"}</h2>
+              <label>Termék neve</label><input name="name" maxlength="70" required placeholder="pl. Csirkemell" value="${esc(this.form?.name||"")}" />
+              <div class="grid"><div><label>Mennyiség</label><input name="qty" type="number" min="0.001" max="1000000000" step="0.001" required value="${esc(this.form?.qty||1)}"></div>
+              <div><label>Mértékegység</label><select name="unit">${units.map(x=>'<option '+((this.form?.unit||"csomag")===x?"selected":"")+'>'+x+'</option>').join("")}</select></div></div>
+              <label>Kategória</label><select name="category">${categories.map(x=>'<option '+((this.form?.category||"Egyéb")===x?"selected":"")+'>'+x+'</option>').join("")}</select>
+              <div class="grid"><div><label>Betárolás dátuma</label><input name="stored" type="date" value="${esc(this.form?.stored||today())}"></div>
+              <div><label>Minőségmegőrzés</label><input name="bestBefore" type="date" value="${esc(this.form?.bestBefore||"")}"></div></div>
+              <div class="toolbar" style="margin-top:14px"><button class="primary" type="submit" ${this.busy?"disabled":""}>${this.editing?"Módosítás mentése":"Termék felvétele"}</button>${this.editing?'<button type="button" id="cancel">Mégse</button>':""}</div>
+              <div class="muted">Az adatok a Home Assistant saját tárhelyére kerülnek.</div>
+            </form>
+            <section class="panel">
+              <h2>Fagyasztó készlete</h2>
+              <div class="toolbar"><input id="search" placeholder="Keresés a termékek között…" value="${esc(this.search||"")}"><select id="filter"><option value="">Minden kategória</option>${categories.map(x=>'<option '+(this.filter===x?"selected":"")+'>'+x+'</option>').join("")}</select></div>
+              <div class="list" id="list"></div>
+              <div class="toolbar" style="margin-top:14px"><button id="export">JSON mentés</button><button id="import">Mentés visszatöltése</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+              <div class="muted">A visszatöltés a jelenlegi készletet lecseréli.</div>
+            </section>
+          </section>
+          <section class="panel log"><h2>Legutóbbi készletmozgások</h2><div id="logs"></div></section>
+        </main>`;
+      const $ = s => this.shadowRoot.querySelector(s);
+      $("#form").addEventListener("submit", e => this.save(e));
+      $("#cancel")?.addEventListener("click", () => {this.editing=null;this.form=null;this.render();});
+      $("#search").addEventListener("input", e => {this.search=e.target.value;this.renderList();});
+      $("#filter").addEventListener("change", e => {this.filter=e.target.value;this.renderList();});
+      $("#export").addEventListener("click", () => this.exportData());
+      $("#import").addEventListener("click", () => $("#file").click());
+      $("#file").addEventListener("change", e => this.importData(e));
+      this.renderList(); this.renderLog();
+    }
+    renderList() {
+      const root=this.shadowRoot.querySelector("#list"); if(!root)return;
+      const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const rows=this.items.filter(x=>Number(x.qty)>0 && (x.name.toLocaleLowerCase("hu-HU").includes((this.search||"").toLocaleLowerCase("hu-HU"))) && (!this.filter||x.category===this.filter)).sort((a,b)=>a.name.localeCompare(b.name,"hu"));
+      root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><div class="name">'+esc(x.name)+'</div><div class="meta">'+esc(x.category)+' · Betárolva: '+esc(x.stored||"—")+' · Minőségmegőrzés: <span class="'+(x.bestBefore&&x.bestBefore<today()?"expired":"")+'">'+esc(x.bestBefore||"—")+'</span></div><div class="actions"><button data-take="'+esc(x.id)+'">Kivétel</button><button data-edit="'+esc(x.id)+'">Szerkesztés</button><button class="danger" data-del="'+esc(x.id)+'">Törlés</button></div></div><div class="qty">'+esc(Number(x.qty).toLocaleString("hu-HU"))+' '+esc(x.unit)+'</div></article>').join(""):'<div class="empty">Nincs megjeleníthető termék. Vedd fel az első tételt az űrlapon.</div>';
+      root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>this.edit(b.dataset.edit));
+      root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>this.remove(b.dataset.del));
+      root.querySelectorAll("[data-take]").forEach(b=>b.onclick=()=>this.take(b.dataset.take));
+    }
+    renderLog() {
+      const root=this.shadowRoot.querySelector("#logs"); if(!root)return;
+      const labels={added:"Felvéve",updated:"Módosítva",taken:"Kivéve",deleted:"Törölve"};
+      const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const rows=[...this.log].slice(-30).reverse();
+      root.innerHTML=rows.length?rows.map(x=>'<div class="logrow">'+esc(x.at?new Date(x.at).toLocaleString("hu-HU"):"")+' · '+esc(labels[x.action]||"Művelet")+' · '+esc(x.name||"Termék")+(x.qty!==undefined?' · '+esc(x.qty)+' '+esc(x.unit||""):"")+'</div>').join(""):'<div class="muted">Még nincs naplózott készletmozgás.</div>';
+    }
+    async save(e) {
+      e.preventDefault(); const f=new FormData(e.target);
+      const data={name:f.get("name").trim(),qty:Number(f.get("qty")),unit:f.get("unit"),category:f.get("category"),stored:f.get("stored"),bestBefore:f.get("bestBefore")};
+      await this.run(async()=>{if(this.editing)await this.api("PATCH","/items/"+encodeURIComponent(this.editing),data);else await this.api("POST","/items",data);this.editing=null;this.form=null;});
+    }
+    edit(id) {
+      const x=this.items.find(i=>i.id===id); if(!x)return;
+      this.editing=id; this.form={...x}; this.render(); this.shadowRoot.querySelector("form").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    async remove(id) {
+      const x=this.items.find(i=>i.id===id); if(!x||!confirm("Biztosan törlöd: "+x.name+"?"))return;
+      await this.run(()=>this.api("DELETE","/items/"+encodeURIComponent(id)));
+    }
+    async take(id) {
+      const x=this.items.find(i=>i.id===id); if(!x)return;
+      const raw=prompt("Mennyit veszel ki? (Készlet: "+x.qty+" "+x.unit+")"); if(raw===null)return;
+      const qty=Number(raw.replace(",",".")); if(!Number.isFinite(qty)||qty<=0||qty>Number(x.qty)){alert("Adj meg érvényes, a készletnél nem nagyobb mennyiséget.");return;}
+      await this.run(()=>this.api("POST","/items/"+encodeURIComponent(id)+"/take",{qty}));
+    }
+    exportData() {
+      const blob=new Blob([JSON.stringify({schema_version:1,items:this.items,log:this.log},null,2)],{type:"application/json"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="fagyaszto-mentes-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    async importData(e) {
+      const file=e.target.files?.[0]; if(!file)return;
+      try {
+        const raw=JSON.parse(await file.text()),items=Array.isArray(raw)?raw:raw.items,log=Array.isArray(raw)?[]:(raw.log||[]);
+        if(!Array.isArray(items)||!Array.isArray(log))throw new Error("A fájl nem megfelelő fagyasztómentés.");
+        if(!confirm("A jelenlegi készlet és napló lecserélődik. Folytatod?"))return;
+        await this.run(()=>this.api("POST","/import",{items,log}));
+      } catch(err) {alert("Nem sikerült visszatölteni: "+(err.message||err));}
+      finally {e.target.value="";}
+    }
+  }
+  if(!customElements.get("ha-panel-fagyaszto"))customElements.define("ha-panel-fagyaszto",FreezerInventoryPanel);
+})();
