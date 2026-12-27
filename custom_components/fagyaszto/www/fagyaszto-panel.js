@@ -66,7 +66,7 @@
       try {
         const data = await this.api("GET", "/items");
         this.items = data.items || [];
-        this.freezers = data.freezers || [{id:"freezer-1",name:"1. fagyasztó"},{id:"freezer-2",name:"2. fagyasztó"}];
+        this.freezers = Array.isArray(data.freezers) ? data.freezers : [];
         this.log = data.log || [];
         this.error = "";
       } catch (e) { this.error = errorMessage(e); }
@@ -126,7 +126,7 @@
               <label>Termék neve</label><input name="name" maxlength="70" required placeholder="pl. Csirkemell" value="${esc(this.form?.name||"")}" />
               <div class="grid"><div><label>Mennyiség</label><input name="qty" type="number" min="0.001" max="1000000000" step="0.001" required value="${esc(this.form?.qty||1)}"></div>
               <div><label>Mértékegység</label><select name="unit">${units.map(x=>'<option '+((this.form?.unit||"csomag")===x?"selected":"")+'>'+x+'</option>').join("")}</select></div></div>
-              <div class="freezer-label"><label>Fagyasztó</label><button type="button" class="add-freezer" id="addFreezer" title="Új fagyasztó felvétele" aria-label="Új fagyasztó felvétele">+</button></div><select name="freezer_id">${this.freezers.map(x=>'<option value="'+esc(x.id)+'" '+((this.form?.freezer_id||this.selectedFreezerId||this.freezerFilter||this.freezers[0]?.id)===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select>
+              <div class="freezer-label"><label>Fagyasztó</label><button type="button" class="add-freezer" id="addFreezer" title="Új fagyasztó felvétele" aria-label="Új fagyasztó felvétele">+</button></div><select name="freezer_id">${this.freezers.filter(x=>!x.legacy).map(x=>'<option value="'+esc(x.id)+'" '+((((this.form?.freezer_id && this.freezers.some(x=>x.id===this.form.freezer_id&&!x.legacy))?this.form.freezer_id:(this.selectedFreezerId||this.freezerFilter||this.freezers.find(x=>!x.legacy)?.id)))===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select>
               <label>Kategória</label><select name="category">${categories.map(x=>'<option '+((this.form?.category||"Egyéb")===x?"selected":"")+'>'+x+'</option>').join("")}</select>
               <div class="grid"><div><label>Betárolás dátuma</label><input name="stored" type="date" value="${esc(this.form?.stored||today())}"></div>
               <div><label>Minőségmegőrzés</label><input name="bestBefore" type="date" value="${esc(this.form?.bestBefore||"")}"></div></div>
@@ -135,7 +135,7 @@
             </form>
             <section class="panel">
               <h2>Fagyasztó készlete</h2>
-              <div class="toolbar"><select id="freezerFilter"><option value="">Minden fagyasztó</option>${this.freezers.map(x=>'<option value="'+esc(x.id)+'" '+(this.freezerFilter===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select><input id="search" placeholder="Keresés a termékek között…" value="${esc(this.search||"")}"><select id="filter"><option value="">Minden kategória</option>${categories.map(x=>'<option '+(this.filter===x?"selected":"")+'>'+x+'</option>').join("")}</select></div>
+              <div class="toolbar"><select id="freezerFilter"><option value="">Minden fagyasztó</option>${this.freezers.filter(x=>!x.legacy).map(x=>'<option value="'+esc(x.id)+'" '+(this.freezerFilter===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select><input id="search" placeholder="Keresés a termékek között…" value="${esc(this.search||"")}"><select id="filter"><option value="">Minden kategória</option>${categories.map(x=>'<option '+(this.filter===x?"selected":"")+'>'+x+'</option>').join("")}</select></div>
               <div class="list" id="list"></div>
               <div class="toolbar" style="margin-top:14px"><button id="export">JSON mentés</button><button id="import">Mentés visszatöltése</button><input id="file" type="file" accept="application/json,.json" hidden></div>
               <div class="muted">A visszatöltés a jelenlegi készletet lecseréli.</div>
