@@ -8,7 +8,7 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Any
 
-from aiohttp import ClientError, ClientTimeout
+from aiohttp import ClientError, ClientTimeout, web
 from aiohttp.client_exceptions import ContentTypeError
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
@@ -205,6 +205,7 @@ def _validate_recipe(
             "unit": unit,
             "base_type": base[0],
             "base_qty": base[1],
+            "original_qty": quantity,
             "freezer": freezer_names.get(item.get("freezer_id"), "Ismeretlen fagyasztó"),
         })
 
@@ -240,7 +241,7 @@ def _validate_recipe(
             "sources": [
                 {
                     "freezer": row["freezer"],
-                    "qty": row["base_qty"],
+                    "qty": row["original_qty"],
                     "unit": row["unit"],
                 }
                 for row in compatible
