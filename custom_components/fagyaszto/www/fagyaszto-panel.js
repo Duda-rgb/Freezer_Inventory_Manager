@@ -42,6 +42,11 @@
       this.freezerFilter = "";
       this.selectedFreezerId = "";
       this.log = [];
+      this.recipes = [];
+      this.recipesBusy = false;
+      this.recipesError = "";
+      this.recipesNotice = "";
+      this.recipesGeneratedAt = null;
       this.hass = null;
       this.editing = null;
       this.busy = false;
@@ -243,14 +248,20 @@
           .error{background:color-mix(in srgb,var(--error-color) 12%,transparent);border:1px solid var(--error-color);padding:10px;border-radius:8px;margin:12px 0}
           .empty{padding:22px;text-align:center;border:1px dashed var(--divider-color);border-radius:10px;color:var(--secondary-text-color)}
           .expired{color:var(--error-color);font-weight:600}.log{margin-top:14px}.logrow{font-size:12px;color:var(--secondary-text-color);padding:7px 0;border-bottom:1px solid var(--divider-color)}
+          .recipe-panel{margin:0 0 14px}.recipe-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.recipe-card{border:1px solid var(--divider-color);border-radius:12px;padding:14px;margin-top:12px;background:var(--card-background-color)}.recipe-card h3{margin:0 0 6px;font-size:17px}.recipe-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--secondary-text-color);font-size:12px;margin:9px 0}.recipe-card h4{font-size:13px;margin:14px 0 6px}.recipe-card ul,.recipe-card ol{margin:5px 0 0;padding-left:22px}.recipe-card li{margin:4px 0;line-height:1.45}.recipe-source{display:block;color:var(--secondary-text-color);font-size:11px}.recipe-status{margin-top:10px}.recipe-empty{padding:14px;border:1px dashed var(--divider-color);border-radius:9px;color:var(--secondary-text-color);margin-top:10px}
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.12" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.3.0" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
             <div class="stat"><b>${old}</b><span class="muted">Lejárt tétel</span></div>
+          </section>
+          <section class="panel recipe-panel">
+            <div class="recipe-head"><div><h2 style="margin:0">Gemini AI receptajánló</h2><div class="muted">Kizárólag a teljes egészében rendelkezésre álló alapanyagokból.</div></div><button class="primary" id="generateRecipes" type="button" ${this.recipesBusy?"disabled":""}>${this.recipesBusy?"Receptek készülnek…":"Receptek generálása"}</button></div>
+            <div class="muted recipe-status" id="recipeStatus">A receptgenerálás nem automatikus. Csak a gomb megnyomásakor indul el.</div>
+            <div id="recipeResults"></div>
           </section>
           ${this.error?'<div class="error">'+esc(this.error)+'</div>':""}
           <section class="layout">
@@ -298,10 +309,60 @@
       $("#addFreezer").addEventListener("click", () => this.addFreezer());
       $("#search").addEventListener("input", e => {this.search=e.target.value;this.renderList();});
       $("#filter").addEventListener("change", e => {this.filter=e.target.value;this.renderList();});
+      $("#generateRecipes").addEventListener("click", () => this.generateRecipes());
       $("#export").addEventListener("click", () => this.exportData());
       $("#import").addEventListener("click", () => $("#file").click());
       $("#file").addEventListener("change", e => this.importData(e));
-      this.renderList(); this.renderLog();
+      this.renderList(); this.renderLog(); this.renderRecipes();
+    }
+    renderRecipes() {
+      const root = this.shadowRoot.querySelector("#recipeResults");
+      const status = this.shadowRoot.querySelector("#recipeStatus");
+      const button = this.shadowRoot.querySelector("#generateRecipes");
+      if (!root || !status || !button) return;
+      const esc = value => String(value ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[c]));
+      button.disabled = this.recipesBusy;
+      button.textContent = this.recipesBusy ? "Receptek készülnek…" : "Receptek generálása";
+      if (this.recipesBusy) {
+        status.textContent = "A Gemini most a teljes fagyasztókészletet vizsgálja. Ez eltarthat egy percig.";
+        root.innerHTML = '<div class="recipe-empty">Receptötletek készítése…</div>';
+        return;
+      }
+      if (this.recipesError) {
+        status.textContent = "A receptgenerálás nem sikerült.";
+        root.innerHTML = '<div class="error">' + esc(this.recipesError) + '</div>';
+        return;
+      }
+      if (!this.recipes.length) {
+        status.textContent = this.recipesNotice || "A receptgenerálás nem automatikus. Csak a gomb megnyomásakor indul el.";
+        root.innerHTML = '<div class="recipe-empty">Még nincs generált recept. Nyomd meg a „Receptek generálása” gombot, amikor ötletet szeretnél.</div>';
+        return;
+      }
+      const stamp = this.recipesGeneratedAt ? new Date(this.recipesGeneratedAt).toLocaleString("hu-HU") : "";
+      status.textContent = "Készletellenőrzött receptek · Generálva: " + stamp + (this.recipesNotice ? " · " + this.recipesNotice : "");
+      root.innerHTML = this.recipes.map(recipe => '<article class="recipe-card"><h3>' + esc(recipe.title) + '</h3><div>' + esc(recipe.description) + '</div><div class="recipe-meta"><span>◷ ' + esc(recipe.prep_minutes) + ' perc</span><span>♙ ' + esc(recipe.servings) + ' adag</span><span>' + esc(recipe.difficulty) + '</span><span>✓ Minden hozzávaló készleten</span></div><h4>Hozzávalók</h4><ul>' + recipe.ingredients.map(item => '<li><strong>' + esc(item.name) + '</strong> – ' + esc(item.qty) + ' ' + esc(item.unit) + '<span class="recipe-source">Elérhető: ' + esc(item.available_qty) + ' ' + esc(item.unit) + ' · ' + item.sources.map(source => esc(source.freezer) + ': ' + esc(source.qty) + ' ' + esc(source.unit)).join(', ') + '</span></li>').join('') + '</ul><h4>Elkészítés</h4><ol>' + recipe.steps.map(step => '<li>' + esc(step) + '</li>').join('') + '</ol></article>').join('');
+    }
+    async generateRecipes() {
+      if (this.recipesBusy) return;
+      this.recipesBusy = true;
+      this.recipesError = "";
+      this.recipesNotice = "";
+      this.renderRecipes();
+      try {
+        const result = await this.api("POST", "/recipes", {});
+        this.recipes = Array.isArray(result.recipes) ? result.recipes : [];
+        this.recipesGeneratedAt = result.generated_at || null;
+        if (result.rejected_count > 0) {
+          this.recipesNotice = result.rejected_count + " nem megfelelő receptjavaslatot a készletellenőrzés automatikusan kiszűrt.";
+        } else if (!this.recipes.length) {
+          this.recipesNotice = "A jelenlegi készletből most nem találtam teljesen elkészíthető receptet.";
+        }
+      } catch (error) {
+        this.recipesError = errorMessage(error);
+      } finally {
+        this.recipesBusy = false;
+        this.renderRecipes();
+      }
     }
     renderList() {
       const root=this.shadowRoot.querySelector("#list"); if(!root)return;
