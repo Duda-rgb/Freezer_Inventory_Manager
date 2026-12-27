@@ -64,7 +64,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Register the sidebar panel for the configured integration."""
-    if DOMAIN not in hass.data or "store" not in hass.data[DOMAIN]:
+    # Ensure API views are registered even if an earlier partial setup left a store
+    # in hass.data without completing route registration.
+    if not hass.data.get(DOMAIN, {}).get("views_registered"):
         await async_setup(hass, {})
 
     if not frontend.async_panel_exists(hass, PANEL_URL_PATH):
