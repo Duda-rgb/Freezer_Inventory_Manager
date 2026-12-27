@@ -1,3 +1,9 @@
+## 1.2.11 – 2026-12-27
+- A panel újracsatlakozásakor nem épül újra a már létező űrlap.
+- Amíg bármelyik űrlapmező aktív, semmilyen panelrész és legördülő lista nem módosul háttérfrissítésből.
+- A függőben lévő fagyasztólista- és nézetfrissítés csak az űrlap teljes elhagyása után fut le.
+- A piszkozat helyi és munkamenet-tárhelyre is mentődik a mobilos beágyazott böngészők jobb támogatásához.
+
 ## 1.2.10 – 2026-12-27
 - A háttérből érkező készletfrissítés többé semmilyen termékűrlap-mezőt vagy natív legördülőt nem módosít.
 - A fagyasztóválasztó opciói külön szinkronizálódnak, és csak akkor, ha a legördülő nincs használatban.
