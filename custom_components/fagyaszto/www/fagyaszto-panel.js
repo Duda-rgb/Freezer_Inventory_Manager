@@ -81,8 +81,20 @@
       catch (e) { this.error = errorMessage(e); this.updateView(); }
       finally { this.busy = false; this.updateView(); }
     }
-    updateView() {
+    updateView(force = false) {
       if (!this.shadowRoot.querySelector(".wrap")) return;
+
+      // Mobile WebViews can dismiss the keyboard or close a native picker when
+      // any nearby DOM is mutated during an active form interaction. Defer all
+      // view updates until focus has left the form; never replace the form node.
+      const form = this.shadowRoot.querySelector("#form");
+      const focused = this.shadowRoot.activeElement;
+      if (!force && form && focused && form.contains(focused) &&
+          ["INPUT", "SELECT", "TEXTAREA"].includes(focused.tagName)) {
+        this.pendingViewUpdate = true;
+        return;
+      }
+      this.pendingViewUpdate = false;
       this.updateStats();
       this.renderList();
       this.renderLog();
@@ -147,12 +159,14 @@
         stats[2].textContent = String(expired);
       }
     }
-    captureForm() {
-      const form = this.shadowRoot.querySelector("#form");
-      if (!form) return;
-      const values = Object.fromEntries(new FormData(form).entries());
-      this.form = {...(this.form || {}), ...values, qty: values.qty === "" ? "" : Number(values.qty)};
-      if (values.freezer_id) this.selectedFreezerId = values.freezer_id;
+    captureForm(event) {
+      const field = event?.target;
+      if (!field?.name) return;
+      const value = field.type === "number" && field.value !== ""
+        ? Number(field.value)
+        : field.value;
+      this.form = {...(this.form || {}), [field.name]: value};
+      if (field.name === "freezer_id" && value) this.selectedFreezerId = value;
     }
     render() {
       const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -188,7 +202,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.7" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.8" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -219,9 +233,16 @@
           <section class="panel log"><h2>Legutóbbi készletmozgások</h2><div id="logs"></div></section>
         </main>`;
       const $ = s => this.shadowRoot.querySelector(s);
-      $("#form").addEventListener("input", () => this.captureForm());
-      $("#form").addEventListener("change", () => this.captureForm());
+      $("#form").addEventListener("input", e => this.captureForm(e));
+      $("#form").addEventListener("change", e => this.captureForm(e));
       $("#form").addEventListener("submit", e => this.save(e));
+      $("#form").addEventListener("focusout", e => {
+        if (!e.relatedTarget || !$("#form").contains(e.relatedTarget)) {
+          queueMicrotask(() => {
+            if (this.pendingViewUpdate) this.updateView();
+          });
+        }
+      });
       $("#cancel")?.addEventListener("click", () => {this.editing=null;this.form=null;this.render();});
       $("#freezerFilter").addEventListener("change", e => {this.freezerFilter=e.target.value;this.renderList();});
       this.shadowRoot.querySelector('[name="freezer_id"]')?.addEventListener("change", e => {this.selectedFreezerId=e.target.value;this.captureForm();});
