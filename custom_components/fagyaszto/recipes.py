@@ -1,6 +1,7 @@
 """On-demand Gemini recipe generation with strict inventory validation."""
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 import re
@@ -73,6 +74,21 @@ def _recipe_schema() -> dict[str, Any]:
                 "type": "string",
                 "enum": ["Könnyű", "Közepes", "Haladó"],
             },
+            "nutrition": {
+                "type": "object",
+                "properties": {
+                    "kcal_per_serving": {"type": "number"},
+                    "kcal_total": {"type": "number"},
+                    "protein_g_per_serving": {"type": "number"},
+                    "carbs_g_per_serving": {"type": "number"},
+                    "fat_g_per_serving": {"type": "number"},
+                    "fiber_g_per_serving": {"type": "number"},
+                },
+                "required": [
+                    "kcal_per_serving", "kcal_total", "protein_g_per_serving",
+                    "carbs_g_per_serving", "fat_g_per_serving", "fiber_g_per_serving",
+                ],
+            },
             "ingredients": {
                 "type": "array",
                 "items": ingredient,
@@ -84,7 +100,7 @@ def _recipe_schema() -> dict[str, Any]:
         },
         "required": [
             "title", "description", "prep_minutes", "servings",
-            "difficulty", "ingredients", "steps",
+            "difficulty", "nutrition", "ingredients", "steps",
         ],
     }
     return {
@@ -140,7 +156,12 @@ def _inventory_prompt(snapshot: dict[str, Any]) -> str:
         "Legfeljebb 5 változatos, valóban elkészíthető magyar receptet adj. "
         "Minden recept legyen részletes: rövid leírás, elkészítési idő, adag, "
         "nehézség, az összes hozzávaló pontos mennyisége és legalább 3 világos "
-        "elkészítési lépés. Ha nincs megfelelő recept, üres recipes tömböt adj. "
+        "elkészítési lépés. Minden recepthez adj becsült tápértéket is: kcal/adag, "
+        "kcal/teljes recept, fehérje g/adag, szénhidrát g/adag, zsír g/adag és "
+        "rost g/adag. A becslés a hozzávalók és mennyiségek alapján készüljön, "
+        "ne állítsd laboratóriumi pontosságúnak. A teljes recept kcal-értéke "
+        "legyen összhangban az adagok számával és a kcal/adag értékkel. "
+        "Ha nincs megfelelő recept, üres recipes tömböt adj. "
         "Ne adj bevásárlólistát és ne adj olyan receptet, amelyhez hiányzik bármi.\n\n"
         "A készlet JSON formátumban:\n"
         + json.dumps(stock, ensure_ascii=False)
@@ -162,9 +183,26 @@ def _validate_recipe(
     servings = recipe.get("servings")
     ingredients = recipe.get("ingredients")
     steps = recipe.get("steps")
+    nutrition = recipe.get("nutrition")
+    nutrition_limits = {
+        "kcal_per_serving": 20000,
+        "kcal_total": 100000,
+        "protein_g_per_serving": 2000,
+        "carbs_g_per_serving": 2000,
+        "fat_g_per_serving": 2000,
+        "fiber_g_per_serving": 2000,
+    }
 
     if (
-        not isinstance(title, str) or not title.strip() or len(title) > 120
+        not isinstance(nutrition, dict)
+        or any(
+            isinstance(nutrition.get(field), bool)
+            or not isinstance(nutrition.get(field), (int, float))
+            or not math.isfinite(nutrition[field])
+            or not 0 <= nutrition[field] <= limit
+            for field, limit in nutrition_limits.items()
+        )
+        or not isinstance(title, str) or not title.strip() or len(title) > 120
         or not isinstance(description, str) or not description.strip() or len(description) > 500
         or difficulty not in {"Könnyű", "Közepes", "Haladó"}
         or isinstance(prep_minutes, bool) or not isinstance(prep_minutes, int)
@@ -249,6 +287,10 @@ def _validate_recipe(
         "prep_minutes": prep_minutes,
         "servings": servings,
         "difficulty": difficulty,
+        "nutrition": {
+            field: round(float(nutrition[field]), 1)
+            for field in nutrition_limits
+        },
         "ingredients": verified_ingredients,
         "steps": [step.strip() for step in steps],
     }
@@ -316,45 +358,55 @@ class FagyasztoRecipesView(HomeAssistantView):
         }
 
         session = async_get_clientsession(self.hass)
-        try:
-            async with session.post(
-                GEMINI_URL,
-                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
-                json=payload,
-                timeout=ClientTimeout(total=90),
-            ) as response:
-                try:
-                    result = await response.json(content_type=None)
-                except (ValueError, ContentTypeError):
-                    result = {}
-                if response.status >= 400:
-                    provider_error = result.get("error", {}) if isinstance(result, dict) else {}
-                    provider_message = (
-                        provider_error.get("message", "")
-                        if isinstance(provider_error, dict)
-                        else ""
-                    )
-                    if response.status in {401, 403}:
-                        message = "A Gemini API-kulcs érvénytelen vagy nincs jogosultsága a Gemini API használatához."
-                    elif response.status == 429:
-                        message = "A Gemini API használati korlátja vagy kvótája elfogyott. Ellenőrizd a Google AI Studio projekt kvótáját."
-                    elif response.status in {500, 502, 503, 504}:
-                        message = "A Google Gemini szolgáltatás átmenetileg hibát adott."
-                    elif response.status == 400:
-                        message = "A Google Gemini elutasította a kérést (HTTP 400)."
-                    else:
-                        message = f"A Google Gemini API hibát adott (HTTP {response.status})."
-                    if provider_message:
-                        message += " Részletek: " + provider_message[:500]
-                    return web.json_response(
-                        {"error": message, "provider_status": response.status},
-                        status=502,
-                    )
-        except (TimeoutError, ClientError):
-            return web.json_response(
-                {"error": "Nem sikerült időben elérni a Gemini szolgáltatást. Ellenőrizd az internetkapcsolatot, majd próbáld újra."},
-                status=504,
-            )
+        result = None
+        transient_statuses = {429, 500, 502, 503, 504}
+        for attempt in range(3):
+            try:
+                async with session.post(
+                    GEMINI_URL,
+                    headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                    json=payload,
+                    timeout=ClientTimeout(total=90),
+                ) as response:
+                    try:
+                        result = await response.json(content_type=None)
+                    except (ValueError, ContentTypeError):
+                        result = {}
+                    if response.status >= 400:
+                        provider_error = result.get("error", {}) if isinstance(result, dict) else {}
+                        provider_message = (
+                            provider_error.get("message", "")
+                            if isinstance(provider_error, dict)
+                            else ""
+                        )
+                        if response.status in transient_statuses and attempt < 2:
+                            await asyncio.sleep(2 ** attempt)
+                            continue
+                        if response.status in {401, 403}:
+                            message = "A Gemini API-kulcs érvénytelen vagy nincs jogosultsága a Gemini API használatához."
+                        elif response.status == 429:
+                            message = "A Gemini API használati korlátja vagy kvótája elfogyott. Ellenőrizd a Google AI Studio projekt kvótáját."
+                        elif response.status in {500, 502, 503, 504}:
+                            message = "A Google Gemini szolgáltatás átmenetileg túlterhelt vagy nem elérhető. A rendszer két automatikus újrapróbálkozást is végrehajtott."
+                        elif response.status == 400:
+                            message = "A Google Gemini elutasította a kérést (HTTP 400)."
+                        else:
+                            message = f"A Google Gemini API hibát adott (HTTP {response.status})."
+                        if provider_message:
+                            message += " Részletek: " + provider_message[:500]
+                        return web.json_response(
+                            {"error": message, "provider_status": response.status},
+                            status=502,
+                        )
+                    break
+            except (TimeoutError, ClientError):
+                if attempt < 2:
+                    await asyncio.sleep(2 ** attempt)
+                    continue
+                return web.json_response(
+                    {"error": "A Gemini szolgáltatás három próbálkozás után sem volt elérhető. Ellenőrizd a Home Assistant internetkapcsolatát, majd próbáld újra."},
+                    status=504,
+                )
 
         try:
             parts = result["candidates"][0]["content"]["parts"]
