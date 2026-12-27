@@ -1,3 +1,7 @@
+## 1.4.1 – 2026-12-27
+- Javítva a receptkártyák tápértékblokkjának láthatósága: hangsúlyosabb keret, kontrasztosabb energiaértékek és kényszerített láthatóság.
+- A frontend gyorsítótár-verziója 1.4.1-re emelve, hogy a Home Assistant új JavaScript-fájlt töltsön be.
+
 ## 1.4.0 – 2026-12-27
 - A Gemini receptajánló átmeneti túlterhelés vagy hálózati hiba esetén legfeljebb két automatikus újrapróbálkozást végez, rövid várakozással.
 - A receptkártyákon megjelennek a Gemini által becsült tápértékek: kcal/adag, kcal/teljes recept, fehérje, szénhidrát, zsír és rost adagonként.
