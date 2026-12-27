@@ -1,3 +1,7 @@
+## 1.2.5 – 2026-12-27
+- Javítva a háttérfrissítés miatti fókuszvesztés és a fagyasztóválasztó megszakadása.
+- A termékűrlap mezői gépelés közben is megőrzik az aktuális értéküket.
+
 ## 1.2.3 — 2026-12-27
 
 - Added a custom freezer inventory hero illustration to the Home Assistant panel.
