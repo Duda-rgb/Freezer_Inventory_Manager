@@ -1,3 +1,9 @@
+## 1.2.10 – 2026-12-27
+- A háttérből érkező készletfrissítés többé semmilyen termékűrlap-mezőt vagy natív legördülőt nem módosít.
+- A fagyasztóválasztó opciói külön szinkronizálódnak, és csak akkor, ha a legördülő nincs használatban.
+- Az input/change eseményeket capture fázisban rögzíti; a módosított mező aktuális értékét külön is megőrzi a teljes piszkozatban.
+- A fagyasztó vagy kategória kiválasztása nem indít űrlap-újraépítést vagy háttérből történő űrlapmező-frissítést.
+
 ## 1.2.9 – 2026-12-27
 - A mezők közötti fókuszváltáskor már nem indul függőben lévő nézetfrissítés; mobilos WebView esetén ez korábban váratlan újrarenderelést válthatott ki.
 - A teljes, félbehagyott űrlap tartalma az adott eszköz böngészőjében megőrződik, és panel-újrabetöltés után visszaáll.
