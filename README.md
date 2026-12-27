@@ -123,7 +123,9 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
 
-## Version 1.2.7
+## Version 1.2.8
+
+- Defers all UI updates while a form input or native selector is focused; field values are captured directly from input events without constructing `FormData` during typing.
 
 - Fixed mobile keyboard dismissal and freezer selector instability by updating data regions without replacing the active form DOM.
 
