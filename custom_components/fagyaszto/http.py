@@ -10,7 +10,7 @@ from typing import Any
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 
-from .const import API_BASE, CATEGORIES, DEFAULT_FREEZERS, UNITS
+from .const import API_BASE, CATEGORIES, DEFAULT_FREEZERS, LEGACY_FREEZERS, UNITS
 from .storage import InventoryStore, utc_now
 
 _ID_RE = re.compile(r"^[A-Za-z0-9-]{1,80}$")
@@ -342,6 +342,10 @@ class FagyasztoImportView(BaseFagyasztoView):
             raw_freezers = payload.get("freezers", DEFAULT_FREEZERS)
             if not isinstance(raw_freezers, list):
                 raise InputError("A mentés fagyasztólistája hibás.")
+            # Older standalone-app backups may have no freezer metadata.
+            if not raw_freezers and any(not isinstance(item, dict) or not isinstance(item.get("freezer_id"), str) for item in raw_items):
+                raw_freezers = [{**LEGACY_FREEZERS[0], "legacy": True}]
+                raw_items = [({**item, "freezer_id": "freezer-1"} if isinstance(item, dict) and not isinstance(item.get("freezer_id"), str) else item) for item in raw_items]
             freezers = []
             for freezer in raw_freezers:
                 if not isinstance(freezer, dict) or not isinstance(freezer.get("id"), str) or not isinstance(freezer.get("name"), str) or not freezer["name"].strip():
