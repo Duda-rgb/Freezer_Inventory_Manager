@@ -12,8 +12,8 @@ LEGACY_FREEZERS = [
 PANEL_URL_PATH = "fagyaszto"
 PANEL_NAME = "ha-panel-fagyaszto"
 PANEL_TITLE = "Freezer Inventory Manager"
-PANEL_ICON = "mdi:snowflake"
-PANEL_VERSION = "1.2.2"
+PANEL_ICON = "mdi:fridge-outline"
+PANEL_VERSION = "1.2.3"
 PANEL_MODULE_URL = f"/fagyaszto/fagyaszto-panel.js?v={PANEL_VERSION}"
 API_BASE = "/api/fagyaszto"
 CATEGORIES = (
