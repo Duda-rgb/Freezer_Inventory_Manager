@@ -1,0 +1,245 @@
+"""Authenticated HTTP API with server-side validation."""
+from __future__ import annotations
+
+import math
+import re
+import uuid
+from datetime import date, datetime
+from typing import Any
+
+from aiohttp import web
+from homeassistant.components.http import HomeAssistantView
+
+from .const import API_BASE, CATEGORIES, UNITS
+from .storage import InventoryStore, utc_now
+
+_ID_RE = re.compile(r"^[A-Za-z0-9-]{1,80}$")
+
+
+class InputError(ValueError):
+    """Invalid client input."""
+
+
+def _date_value(value: Any, field: str, *, optional: bool = True) -> str:
+    if value in (None, "") and optional:
+        return ""
+    if not isinstance(value, str):
+        raise InputError(f"A(z) {field} dátuma érvénytelen.")
+    try:
+        date.fromisoformat(value)
+    except ValueError as err:
+        raise InputError(f"A(z) {field} dátuma érvénytelen.") from err
+    return value
+
+
+def _number(value: Any, field: str, *, allow_zero: bool = False) -> float:
+    if isinstance(value, bool):
+        raise InputError(f"A(z) {field} csak szám lehet.")
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as err:
+        raise InputError(f"A(z) {field} csak szám lehet.") from err
+    if not math.isfinite(number) or number < 0 or (number == 0 and not allow_zero):
+        raise InputError(f"A(z) {field} értékének nullánál nagyobbnak kell lennie.")
+    if number > 1_000_000_000:
+        raise InputError(f"A(z) {field} túl nagy.")
+    rounded = round(number, 3)
+    if rounded == 0 and not allow_zero:
+        raise InputError(f"A(z) {field} legalább 0,001 legyen.")
+    return rounded
+
+
+def _validate_item(payload: Any, *, allow_zero: bool = False, keep_id: bool = False) -> dict:
+    if not isinstance(payload, dict):
+        raise InputError("A termék adatai hibásak.")
+    name = payload.get("name")
+    if not isinstance(name, str) or not name.strip() or len(name.strip()) > 70:
+        raise InputError("A termék neve kötelező, legfeljebb 70 karakter lehet.")
+    unit = payload.get("unit", "csomag")
+    category = payload.get("category", "Egyéb")
+    if unit not in UNITS:
+        raise InputError("Ismeretlen mértékegység.")
+    if category not in CATEGORIES:
+        raise InputError("Ismeretlen kategória.")
+    item_id = payload.get("id") if keep_id else str(uuid.uuid4())
+    if not isinstance(item_id, str) or not _ID_RE.fullmatch(item_id):
+        raise InputError("A termékazonosító hibás.")
+    return {
+        "id": item_id, "name": name.strip(),
+        "qty": _number(payload.get("qty"), "Mennyiség", allow_zero=allow_zero),
+        "unit": unit,
+        "stored": _date_value(payload.get("stored", ""), "betárolás"),
+        "bestBefore": _date_value(payload.get("bestBefore", ""), "minőségmegőrzés"),
+        "category": category,
+    }
+
+
+def _validate_log_event(event: Any) -> dict:
+    """Validate and normalize one imported inventory log event."""
+    if not isinstance(event, dict):
+        raise InputError("A mentés naplója hibás adatot tartalmaz.")
+    action = event.get("action")
+    if not isinstance(action, str) or action not in {"added", "updated", "taken", "deleted"}:
+        raise InputError("A mentés naplója ismeretlen műveletet tartalmaz.")
+    at = event.get("at")
+    if not isinstance(at, str) or len(at) > 40:
+        raise InputError("A mentés naplójában érvénytelen időpont szerepel.")
+    try:
+        datetime.fromisoformat(at.replace("Z", "+00:00"))
+    except ValueError as err:
+        raise InputError("A mentés naplójában érvénytelen időpont szerepel.") from err
+    normalized = {"action": action, "at": at}
+    for key in ("id", "item_id"):
+        value = event.get(key)
+        if value is not None:
+            if not isinstance(value, str) or not _ID_RE.fullmatch(value):
+                raise InputError("A mentés naplója hibás azonosítót tartalmaz.")
+            normalized[key] = value
+    name = event.get("name")
+    if name is not None:
+        if not isinstance(name, str) or len(name) > 70:
+            raise InputError("A mentés naplója hibás terméknevet tartalmaz.")
+        normalized["name"] = name
+    unit = event.get("unit")
+    if unit is not None:
+        if unit not in UNITS:
+            raise InputError("A mentés naplója ismeretlen mértékegységet tartalmaz.")
+        normalized["unit"] = unit
+    for key in ("qty", "remaining"):
+        if key in event:
+            normalized[key] = _number(event[key], key, allow_zero=True)
+    return normalized
+
+
+def _json_error(message: str, status: int = 400) -> web.Response:
+    return web.json_response({"error": message}, status=status)
+
+
+class BaseFagyasztoView(HomeAssistantView):
+    requires_auth = True
+
+    def __init__(self, store: InventoryStore) -> None:
+        self.store = store
+
+    async def _body(self, request: web.Request) -> dict:
+        try:
+            body = await request.json()
+        except (ValueError, web.HTTPBadRequest) as err:
+            raise InputError("Érvénytelen JSON-adat.") from err
+        if not isinstance(body, dict):
+            raise InputError("A kérés törzsének JSON-objektumnak kell lennie.")
+        return body
+
+
+class FagyasztoCollectionView(BaseFagyasztoView):
+    url = f"{API_BASE}/items"
+    name = "api:fagyaszto:items"
+
+    async def get(self, request: web.Request) -> web.Response:
+        return web.json_response(await self.store.async_snapshot())
+
+    async def post(self, request: web.Request) -> web.Response:
+        try:
+            item = _validate_item(await self._body(request))
+        except InputError as err:
+            return _json_error(str(err))
+        def mutate(data: dict) -> None:
+            if any(existing["id"] == item["id"] for existing in data["items"]):
+                raise InputError("Azonosítóütközés történt. Próbáld újra.")
+            data["items"].append(item)
+            data["log"].append({"id": str(uuid.uuid4()), "action": "added", "item_id": item["id"], "name": item["name"], "qty": item["qty"], "unit": item["unit"], "at": utc_now()})
+        try:
+            result = await self.store.async_mutate(mutate)
+        except InputError as err:
+            return _json_error(str(err), 409)
+        return web.json_response(result, status=201)
+
+
+class FagyasztoItemView(BaseFagyasztoView):
+    url = f"{API_BASE}/items/{{item_id}}"
+    name = "api:fagyaszto:item"
+
+    async def patch(self, request: web.Request, item_id: str) -> web.Response:
+        try:
+            payload = await self._body(request)
+            item = _validate_item({**payload, "id": item_id}, keep_id=True)
+        except InputError as err:
+            return _json_error(str(err))
+        def mutate(data: dict) -> None:
+            for index, existing in enumerate(data["items"]):
+                if existing["id"] == item_id:
+                    data["items"][index] = item
+                    data["log"].append({"id": str(uuid.uuid4()), "action": "updated", "item_id": item_id, "name": item["name"], "qty": item["qty"], "unit": item["unit"], "at": utc_now()})
+                    return
+            raise KeyError(item_id)
+        try:
+            result = await self.store.async_mutate(mutate)
+        except KeyError:
+            return _json_error("A termék nem található.", 404)
+        return web.json_response(result)
+
+    async def delete(self, request: web.Request, item_id: str) -> web.Response:
+        def mutate(data: dict) -> None:
+            for index, item in enumerate(data["items"]):
+                if item["id"] == item_id:
+                    data["log"].append({"id": str(uuid.uuid4()), "action": "deleted", "item_id": item_id, "name": item["name"], "qty": item["qty"], "unit": item["unit"], "at": utc_now()})
+                    del data["items"][index]
+                    return
+            raise KeyError(item_id)
+        try:
+            result = await self.store.async_mutate(mutate)
+        except KeyError:
+            return _json_error("A termék nem található.", 404)
+        return web.json_response(result)
+
+
+class FagyasztoTakeView(BaseFagyasztoView):
+    url = f"{API_BASE}/items/{{item_id}}/take"
+    name = "api:fagyaszto:take"
+
+    async def post(self, request: web.Request, item_id: str) -> web.Response:
+        try:
+            payload = await self._body(request)
+            quantity = _number(payload.get("qty"), "Kivétel")
+        except InputError as err:
+            return _json_error(str(err))
+        def mutate(data: dict) -> None:
+            for item in data["items"]:
+                if item["id"] == item_id:
+                    if quantity > item["qty"]:
+                        raise InputError("A megadott mennyiség nincs készleten.")
+                    item["qty"] = round(item["qty"] - quantity, 3)
+                    data["log"].append({"id": str(uuid.uuid4()), "action": "taken", "item_id": item_id, "name": item["name"], "qty": quantity, "unit": item["unit"], "remaining": item["qty"], "at": utc_now()})
+                    return
+            raise KeyError(item_id)
+        try:
+            result = await self.store.async_mutate(mutate)
+        except InputError as err:
+            return _json_error(str(err))
+        except KeyError:
+            return _json_error("A termék nem található.", 404)
+        return web.json_response(result)
+
+
+class FagyasztoImportView(BaseFagyasztoView):
+    url = f"{API_BASE}/import"
+    name = "api:fagyaszto:import"
+
+    async def post(self, request: web.Request) -> web.Response:
+        try:
+            payload = await self._body(request)
+            raw_items = payload.get("items")
+            raw_log = payload.get("log", [])
+            if not isinstance(raw_items, list) or len(raw_items) > 10000:
+                raise InputError("A mentés terméklistája hibás vagy túl nagy.")
+            if not isinstance(raw_log, list) or len(raw_log) > 5000:
+                raise InputError("A napló hibás vagy túl nagy (legfeljebb 5000 esemény lehet).")
+            items = [_validate_item(item, allow_zero=True, keep_id=True) for item in raw_items]
+            ids = [item["id"] for item in items]
+            if len(ids) != len(set(ids)):
+                raise InputError("A mentésben ismétlődő termékazonosító található.")
+            log = [_validate_log_event(event) for event in raw_log]
+        except InputError as err:
+            return _json_error(str(err))
+        data = {"schema_version": 1, "items": items, "log": log}
+        return web.json_response(await self.store.async_replace(data))
