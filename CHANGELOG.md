@@ -1,3 +1,8 @@
+## 1.3.2 – 2026-12-27
+- A Gemini API hibaválaszai mostantól részletesebben jelennek meg, beleértve a Google által visszaadott HTTP-státuszt és hibaüzenetet.
+- Javítva a nem JSON formátumú Gemini-válasz hibakezelése.
+- A Gemini 3.8 Flash kérésből eltávolítva a már nem használandó `temperature` paraméter.
+
 ## 1.3.1 – 2026-12-27
 - Javítva a Gemini API-kulcs beállítási felületének 500-as hibája: az OptionsFlow már a Home Assistant által biztosított `config_entry` tulajdonságot használja, a régi konstruktoros hozzárendelés nélkül.
 
