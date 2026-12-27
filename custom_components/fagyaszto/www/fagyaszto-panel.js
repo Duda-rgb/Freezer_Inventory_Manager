@@ -70,6 +70,16 @@
         this.log = data.log || [];
         this.error = "";
       } catch (e) { this.error = errorMessage(e); }
+      // Do not replace the form DOM while the user is typing: doing so drops
+      // focus, closes the mobile keyboard and can discard the current input.
+      const focused = this.shadowRoot.activeElement;
+      if (focused && focused.closest && focused.closest("#form")) {
+        this.pendingRender = true;
+        this.renderList();
+        this.renderLog();
+        return;
+      }
+      this.pendingRender = false;
       this.render();
     }
     async run(fn) {
@@ -145,6 +155,12 @@
         </main>`;
       const $ = s => this.shadowRoot.querySelector(s);
       $("#form").addEventListener("submit", e => this.save(e));
+      $("#form").addEventListener("focusout", e => {
+        if (this.pendingRender && (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget))) {
+          this.pendingRender = false;
+          this.render();
+        }
+      });
       $("#cancel")?.addEventListener("click", () => {this.editing=null;this.form=null;this.render();});
       $("#freezerFilter").addEventListener("change", e => {this.freezerFilter=e.target.value;this.renderList();});
       $("#addFreezer").addEventListener("click", () => this.addFreezer());
