@@ -8,7 +8,7 @@ PANEL_URL_PATH = "fagyaszto"
 PANEL_NAME = "ha-panel-fagyaszto"
 PANEL_TITLE = "Freezer Inventory Manager"
 PANEL_ICON = "mdi:snowflake"
-PANEL_VERSION = "1.0.0"
+PANEL_VERSION = "1.0.1"
 PANEL_MODULE_URL = f"/fagyaszto/fagyaszto-panel.js?v={PANEL_VERSION}"
 API_BASE = "/api/fagyaszto"
 CATEGORIES = (
