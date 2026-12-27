@@ -1,3 +1,8 @@
+## 1.2.8 – 2026-12-27
+- Mobilon és tableten a felület adatfrissítései elhalasztódnak, amíg egy űrlapmező vagy natív legördülő lista fókuszban van.
+- A mezők értékét közvetlenül az eseményből menti a program; gépelés közben nem hoz létre `FormData` objektumot.
+- A függőben lévő nézetfrissítés csak az űrlap elhagyása után fut le.
+
 ## 1.2.7 – 2026-12-27
 - A frissítés már nem építi újra a teljes felületet háttéradat-frissítéskor vagy mentési állapotváltáskor; a fókuszban lévő űrlapmező és natív legördülő lista DOM-eleme változatlan marad.
 - A fagyasztóválasztók adatai helyben frissülnek, a kiválasztott érték megőrzésével.
