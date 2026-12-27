@@ -123,7 +123,9 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
 
-## Version 1.2.6
+## Version 1.2.7
+
+- Fixed mobile keyboard dismissal and freezer selector instability by updating data regions without replacing the active form DOM.
 
 - Added custom freezer inventory hero artwork to the Home Assistant panel.
 - Added a freezer-specific sidebar icon.
