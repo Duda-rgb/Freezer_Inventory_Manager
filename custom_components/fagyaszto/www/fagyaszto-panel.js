@@ -60,7 +60,7 @@
     disconnectedCallback() { clearInterval(this.timer); }
     async api(method, path, body) {
       if (!this.hass) throw new Error("A Home Assistant kapcsolat nem érhető el.");
-      return this.hass.callApi(method, "/api/fagyaszto" + path, body);
+      return this.hass.callApi(method, "fagyaszto" + path, body);
     }
     async refresh() {
       try {
