@@ -9,7 +9,6 @@ from datetime import datetime, timezone
 from typing import Any
 
 from aiohttp import ClientError, ClientTimeout, web
-from aiohttp.client_exceptions import ContentTypeError
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -24,14 +23,6 @@ GEMINI_URL = (
 )
 _MAX_RECIPES = 5
 _MAX_OUTPUT_TOKENS = 8192
-_UNIT_GROUPS = {
-    "g": ("mass", 1.0),
-    "kg": ("mass", 1000.0),
-    "liter": ("volume", 1000.0),
-    "db": ("count", 1.0),
-    "csomag": ("package", 1.0),
-    "adag": ("portion", 1.0),
-}
 # "liter" is the only volume unit supported by the inventory application.
 # Recipe amounts in ml are therefore not silently converted or accepted.
 
@@ -210,6 +201,7 @@ def _validate_recipe(
         })
 
     verified_ingredients = []
+    consumed: dict[tuple[str, str], float] = {}
     for ingredient in ingredients:
         if not isinstance(ingredient, dict):
             return None
@@ -230,8 +222,11 @@ def _validate_recipe(
         matches = inventory.get(_normalize_name(name), [])
         compatible = [row for row in matches if row["base_type"] == requested_base[0]]
         available_base = sum(row["base_qty"] for row in compatible)
-        if available_base + 1e-8 < requested_base[1]:
+        consumption_key = (_normalize_name(name), requested_base[0])
+        total_requested = consumed.get(consumption_key, 0.0) + requested_base[1]
+        if available_base + 1e-8 < total_requested:
             return None
+        consumed[consumption_key] = total_requested
 
         verified_ingredients.append({
             "name": name.strip(),
