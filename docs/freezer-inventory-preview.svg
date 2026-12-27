@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1060" viewBox="0 0 1440 1060" role="img" aria-labelledby="t d">
+<title id="t">Freezer Inventory Manager – Home Assistant interface preview</title>
+<desc id="d">Preview of the Home Assistant freezer inventory panel with custom freezer selection, product form, stock list, search and movement history.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#08172b"/><stop offset="1" stop-color="#102c4a"/></linearGradient>
+ <linearGradient id="hero" x2="1" y2="1"><stop stop-color="#08244a"/><stop offset=".55" stop-color="#0876c9"/><stop offset="1" stop-color="#16b8e9"/></linearGradient>
+ <linearGradient id="freezer" x2="0" y2="1"><stop stop-color="#effaff"/><stop offset="1" stop-color="#7bbce8"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="16"/></filter>
+ <style>
+ .ui{font-family:Arial,Helvetica,sans-serif}.white{fill:#f4f8fc}.muted{fill:#a8bdd1}.small{font-size:14px}.tiny{font-size:12px}.h2{font-size:21px;font-weight:700;fill:#f5f9ff}.label{font-size:13px;fill:#a8bdd1}.field{fill:#102b47;stroke:#34536f;stroke-width:1.5}.btn{fill:#1687d1}.btntext{font-size:14px;font-weight:700;fill:white}.card{fill:#112b46;stroke:#2a4762;stroke-width:1.4}.statnum{font-size:30px;font-weight:700;fill:#63c7ff}.text{font-size:15px;fill:#e9f2fb}.line{stroke:#2c4965;stroke-width:1}
+ </style>
+</defs>
+<rect width="1440" height="1060" fill="url(#bg)"/>
+<!-- HA sidebar -->
+<rect width="220" height="1060" fill="#071321"/>
+<circle cx="34" cy="38" r="17" fill="#16a4e8"/><path d="M24 39l10-10 10 10v10H24z" fill="none" stroke="#fff" stroke-width="2"/>
+<text x="62" y="44" class="ui white" font-size="18" font-weight="700">Home Assistant</text>
+<g class="ui small" fill="#b9c9d8">
+ <text x="28" y="115">Áttekintés</text><text x="28" y="166">Térképek</text><text x="28" y="217">Energia</text><text x="28" y="268">Előzmények</text>
+</g>
+<rect x="10" y="294" width="200" height="48" rx="10" fill="#123d60"/>
+<path d="M29 309v18m-8-9h16m-8-9l-5 5m5-5 5 5m-5 13l-5-5m5 5 5-5" stroke="#5bcaff" stroke-width="2" fill="none" stroke-linecap="round"/>
+<text x="57" y="324" class="ui" font-size="14" font-weight="700" fill="#fff">Freezer Inventory</text>
+<text x="28" y="402" class="ui tiny muted">BEÁLLÍTÁSOK</text><text x="28" y="444" class="ui small" fill="#b9c9d8">Eszközök és szolgáltatások</text>
+<text x="28" y="1015" class="ui tiny muted">HOME ASSISTANT</text>
+<!-- main header -->
+<text x="260" y="55" class="ui white" font-size="27" font-weight="700">Freezer Inventory Manager</text>
+<text x="260" y="82" class="ui muted small">Helyi fagyasztókészlet · Home Assistant</text>
+<rect x="1233" y="33" width="165" height="36" rx="18" fill="#123e5e"/><circle cx="1253" cy="51" r="5" fill="#52d69a"/><text x="1266" y="56" class="ui tiny" fill="#d5f7e6">Szinkronizálva</text>
+<!-- hero area -->
+<rect x="260" y="108" width="1138" height="190" rx="18" fill="url(#hero)"/>
+<circle cx="1290" cy="145" r="100" fill="#4dd0ff" opacity=".1"/>
+<path d="M330 207l48-42h290l48 42" stroke="#c7edff" stroke-width="6" fill="#d7f3ff" opacity=".9"/>
+<path d="M340 211h368l-14 65H355z" fill="url(#freezer)" stroke="#d7f4ff" stroke-width="4"/>
+<path d="M365 220h320l-10 43H375z" fill="#145b91"/>
+<rect x="392" y="227" width="64" height="26" rx="6" fill="#7fd49e"/><rect x="468" y="227" width="64" height="26" rx="6" fill="#f3a5a0"/><rect x="544" y="227" width="64" height="26" rx="6" fill="#9ad8c4"/>
+<g transform="translate(1045 197)" stroke="#e9fbff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M0-48V48M-42-24L42 24M-42 24L42-24"/></g>
+<text x="760" y="166" class="ui" font-size="27" font-weight="700" fill="#fff">Minden a fagyasztóidban,</text><text x="760" y="199" class="ui" font-size="27" font-weight="700" fill="#fff">egy helyen.</text><text x="760" y="232" class="ui" font-size="15" fill="#d6f1ff">Átlátható készlet · Gyors keresés · Egyszerű kezelés</text>
+<text x="760" y="265" class="ui tiny" fill="#c6eaff">A készletadatok helyben, a Home Assistantban maradnak.</text>
+<!-- stats -->
+<g>
+ <rect x="260" y="318" width="360" height="94" rx="14" class="card"/><rect x="635" y="318" width="360" height="94" rx="14" class="card"/><rect x="1010" y="318" width="388" height="94" rx="14" class="card"/>
+ <text x="284" y="351" class="ui label">AKTÍV TERMÉK</text><text x="284" y="390" class="ui statnum">12</text>
+ <text x="659" y="351" class="ui label">ÖSSZES MENNYISÉG</text><text x="659" y="390" class="ui statnum">38</text>
+ <text x="1034" y="351" class="ui label">LEJÁRT TÉTEL</text><text x="1034" y="390" class="ui statnum">1</text>
+</g>
+<!-- left product form -->
+<rect x="260" y="432" width="420" height="470" rx="15" class="card"/>
+<text x="284" y="470" class="ui h2">Új termék felvétele</text>
+<text x="284" y="505" class="ui label">Termék neve</text><rect x="284" y="516" width="372" height="42" rx="8" class="field"/><text x="298" y="543" class="ui small muted">pl. Csirkemell</text>
+<text x="284" y="585" class="ui label">Mennyiség</text><text x="474" y="585" class="ui label">Mértékegység</text>
+<rect x="284" y="596" width="174" height="42" rx="8" class="field"/><text x="298" y="623" class="ui text">2</text>
+<rect x="474" y="596" width="182" height="42" rx="8" class="field"/><text x="489" y="623" class="ui text">csomag</text>
+<text x="284" y="665" class="ui label">Fagyasztó</text><circle cx="636" cy="660" r="14" fill="#1687d1"/><path d="M636 652v16m-8-8h16" stroke="#fff" stroke-width="2"/>
+<rect x="284" y="676" width="372" height="42" rx="8" class="field"/><text x="298" y="703" class="ui text">Mélyhűtőláda</text><path d="M636 693l-5 6-5-6" fill="none" stroke="#b9c9d8" stroke-width="2"/>
+<text x="284" y="746" class="ui label">Kategória</text><rect x="284" y="757" width="372" height="40" rx="8" class="field"/><text x="298" y="783" class="ui text">Húsfélék</text>
+<text x="284" y="824" class="ui label">Betárolás dátuma</text><text x="474" y="824" class="ui label">Minőségmegőrzés</text>
+<rect x="284" y="835" width="174" height="40" rx="8" class="field"/><rect x="474" y="835" width="182" height="40" rx="8" class="field"/>
+<!-- right inventory -->
+<rect x="696" y="432" width="702" height="470" rx="15" class="card"/>
+<text x="720" y="470" class="ui h2">Fagyasztó készlete</text>
+<rect x="720" y="489" width="200" height="40" rx="8" class="field"/><text x="734" y="514" class="ui small white">Minden fagyasztó</text>
+<rect x="932" y="489" width="230" height="40" rx="8" class="field"/><text x="946" y="514" class="ui small muted">Keresés a termékek között…</text>
+<rect x="1174" y="489" width="200" height="40" rx="8" class="field"/><text x="1188" y="514" class="ui small white">Minden kategória</text>
+<!-- item rows -->
+<g>
+ <rect x="720" y="545" width="654" height="88" rx="10" fill="#0d233a" stroke="#2b4965"/>
+ <text x="740" y="574" class="ui text" font-weight="700">Csirkemell</text><text x="740" y="598" class="ui tiny muted">Húsfélék · Betárolva: 2026-12-10 · Minőségmegőrzés: 2027-06-10</text>
+ <text x="1275" y="579" class="ui" font-size="20" font-weight="700" fill="#63c7ff">2 csomag</text>
+ <text x="740" y="618" class="ui tiny" fill="#74caff">Kivétel　 Szerkesztés　 Törlés</text>
+ <rect x="720" y="643" width="654" height="88" rx="10" fill="#0d233a" stroke="#2b4965"/>
+ <text x="740" y="672" class="ui text" font-weight="700">Zöldborsó</text><text x="740" y="696" class="ui tiny muted">Zöldségek · Betárolva: 2026-11-28 · Minőségmegőrzés: 2027-08-28</text>
+ <text x="1275" y="677" class="ui" font-size="20" font-weight="700" fill="#63c7ff">3 csomag</text>
+ <text x="740" y="716" class="ui tiny" fill="#74caff">Kivétel　 Szerkesztés　 Törlés</text>
+ <rect x="720" y="741" width="654" height="88" rx="10" fill="#0d233a" stroke="#2b4965"/>
+ <text x="740" y="770" class="ui text" font-weight="700">Házi pörkölt</text><text x="740" y="794" class="ui tiny muted">Készételek · Betárolva: 2026-10-15 · Minőségmegőrzés: 2027-01-15</text>
+ <text x="1275" y="775" class="ui" font-size="20" font-weight="700" fill="#63c7ff">4 adag</text>
+ <text x="740" y="814" class="ui tiny" fill="#74caff">Kivétel　 Szerkesztés　 Törlés</text>
+ <rect x="720" y="842" width="152" height="38" rx="8" class="btn"/><text x="740" y="866" class="ui btntext">JSON mentés</text>
+ <rect x="882" y="842" width="206" height="38" rx="8" fill="#25435e"/><text x="899" y="866" class="ui btntext">Mentés visszatöltése</text>
+</g>
+<!-- movement log -->
+<rect x="260" y="920" width="1138" height="112" rx="15" class="card"/>
+<text x="284" y="956" class="ui h2">Legutóbbi készletmozgások</text>
+<text x="284" y="989" class="ui small muted">2026. 12. 27. 09:42 · Felvéve · Csirkemell · 2 csomag</text>
+<text x="810" y="989" class="ui small muted">2026. 12. 26. 18:15 · Kivéve · Zöldborsó · 1 csomag</text>
+</svg>
