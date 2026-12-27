@@ -22,11 +22,13 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 - Keep an inventory movement log (up to 5,000 events).
 - Export and restore a JSON backup.
 - Synchronize multiple signed-in Home Assistant clients through the Home Assistant API.
-- No external database, cloud storage, API key, helper entity, or `configuration.yaml` entry.
+- Optional, manually triggered Gemini AI recipe recommendations using all active freezer stock.
+- Strict server-side recipe validation rejects any recipe with a missing ingredient or insufficient quantity.
+- No external database, cloud storage, helper entity, or `configuration.yaml` entry; a Gemini API key is needed only for the optional recipe feature.
 
 ## Data and security
 
-The integration stores inventory in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. No inventory data is sent to GitHub or any third-party service.
+The integration stores inventory in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. Inventory data is not sent anywhere during normal use. Only when the user explicitly presses **Generate recipes** does the integration send active stock item names, quantities, units, categories, and freezer names to the Google Gemini API. The movement log and item identifiers are not sent. The Gemini API key is stored in the Home Assistant config-entry options and is used only by the backend; it is never exposed to the browser. The key is masked in the options form, but the integration does not provide application-level encryption for Home Assistant's local config-entry storage.
 
 The repository must be public for installation as a custom Marketplace repository. This exposes the source code, not the contents of your freezer. The Marketplace's GitHub connection reads the public repository; it does not receive access to the Home Assistant inventory.
 
@@ -86,11 +88,13 @@ Az alábbi kép a Home Assistantban megjelenő kezelőfelületet és annak fő f
 - Készletmozgási napló, legfeljebb 5000 eseménnyel.
 - JSON-export és ellenőrzött visszatöltés.
 - Több, Home Assistantba bejelentkezett eszköz közös készletet lát.
-- Nincs külső adatbázis, felhőtárhely, API-kulcs, segédentitás vagy `configuration.yaml`-módosítás.
+- Opcionális, kizárólag kézzel indítható Gemini AI receptajánló az összes fagyasztó aktív készlete alapján.
+- Szigorú szerveroldali ellenőrzés: hiányzó hozzávaló vagy elégtelen mennyiség esetén a recept nem jelenik meg.
+- Nincs külső adatbázis, felhőtárhely, segédentitás vagy `configuration.yaml`-módosítás; Gemini API-kulcs csak az opcionális receptfunkcióhoz szükséges.
 
 ### Adattárolás és biztonság
 
-A készlet a Home Assistant saját, verziózott `.storage` adattárolójába kerül: `/config/.storage/fagyaszto_inventory`. A böngésző `localStorage`-ot kizárólag a félbehagyott űrlap piszkozatának megőrzésére használja; a készletadatok továbbra is kizárólag a Home Assistant tárhelyére kerülnek. Minden API-végpont Home Assistant-hitelesítést követel. Készletadat nem kerül a GitHubra vagy külső szolgáltatóhoz.
+A készlet a Home Assistant saját, verziózott `.storage` adattárolójába kerül: `/config/.storage/fagyaszto_inventory`. A böngésző `localStorage`-ot kizárólag a félbehagyott űrlap piszkozatának megőrzésére használja; a készletadatok továbbra is kizárólag a Home Assistant tárhelyére kerülnek. Minden API-végpont Home Assistant-hitelesítést követel. Normál használatkor a készletadatok nem hagyják el a Home Assistantot. Kizárólag a **Receptek generálása** gomb kézi megnyomásakor küldi el az integráció az aktív készlettételek nevét, mennyiségét, mértékegységét, kategóriáját és a fagyasztó nevét a Google Gemini API-nak. A készletmozgási napló és a termékazonosítók nem kerülnek továbbításra. A Gemini API-kulcs a Home Assistant integráció beállításai között tárolódik, és kizárólag a szerveroldali kód használja; a böngésző nem kapja meg. A beállítási felületen a kulcs maszkolt, de az integráció nem biztosít külön alkalmazásszintű titkosítást a Home Assistant helyi konfigurációs tárhelyén.
 
 A Marketplace egyedi repozitóriumként nyilvános GitHub-tárolót igényel. Ez a program forráskódját teszi nyilvánossá, nem a fagyasztó tartalmát.
 
@@ -122,6 +126,14 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
+
+## Version 1.3.0
+
+- Added an optional Gemini AI recipe recommender, triggered only by the user's explicit button press; no scheduled or background generation occurs.
+- Sends active inventory data from all freezers to Gemini only for a manual recipe request; movement logs and item IDs are excluded.
+- Added strict server-side ingredient-name, unit, and quantity validation; recipes with missing or insufficient stock are rejected.
+- Added a password-masked Gemini API key options flow; the key remains server-side and is never sent to the frontend.
+- Recipe cards show full Hungarian instructions, quantities, preparation time, servings, difficulty, and freezer sources.
 
 ## Version 1.2.12
 
