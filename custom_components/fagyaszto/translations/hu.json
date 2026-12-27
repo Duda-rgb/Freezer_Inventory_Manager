@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Freezer Inventory Manager",
+        "description": "A helyi fagyasztókészlet-nyilvántartó beállítása."
+      }
+    },
+    "abort": {
+      "already_configured": "A Freezer Inventory Manager már telepítve van."
+    }
+  }
+}
