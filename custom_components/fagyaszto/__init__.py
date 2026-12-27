@@ -27,6 +27,7 @@ from .http import (
     FagyasztoTakeView,
 )
 from .storage import InventoryStore
+from .recipes import FagyasztoRecipesView
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -66,6 +67,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         FagyasztoItemView(store),
         FagyasztoTakeView(store),
         FagyasztoImportView(store),
+        FagyasztoRecipesView(hass, store),
     ):
         hass.http.register_view(view)
 
