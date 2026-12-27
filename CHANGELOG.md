@@ -1,3 +1,10 @@
+## 1.4.0 – 2026-12-27
+- A Gemini receptajánló átmeneti túlterhelés vagy hálózati hiba esetén legfeljebb két automatikus újrapróbálkozást végez, rövid várakozással.
+- A receptkártyákon megjelennek a Gemini által becsült tápértékek: kcal/adag, kcal/teljes recept, fehérje, szénhidrát, zsír és rost adagonként.
+- A tápértékek szerveroldali ellenőrzést kapnak; hiányzó, nem véges vagy életszerűtlenül nagy érték esetén a recept nem jelenik meg.
+- Nincs napi kalóriacél, étkezési napló, személyenkénti profil vagy elfogyasztott adagok rögzítése.
+- Frissítve az integráció és a frontend gyorsítótár-verziója 1.4.0-ra.
+
 ## 1.3.2 – 2026-12-27
 - A Gemini API hibaválaszai mostantól részletesebben jelennek meg, beleértve a Google által visszaadott HTTP-státuszt és hibaüzenetet.
 - Javítva a nem JSON formátumú Gemini-válasz hibakezelése.
