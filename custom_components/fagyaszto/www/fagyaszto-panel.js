@@ -146,14 +146,11 @@
       return Boolean(form && focused && form.contains(focused) &&
         ["INPUT", "SELECT", "TEXTAREA"].includes(focused.tagName));
     }
-    syncFreezerOptions() {
+    syncFreezerOptions(force = false) {
       const select = this.shadowRoot.querySelector('#form [name="freezer_id"]');
-      if (!select) return;
-      // Do not touch even a different selector while any form control is active.
-      if (this.isFormControlFocused()) {
-        this.pendingFreezerSync = true;
-        return;
-      }
+      if (!select || (!force && this.formInteractionStarted)) return;
+      // Native mobile pickers do not reliably expose focus through shadowRoot.activeElement.
+      // Once the user has opened any form selector, never replace its options in a background refresh.
       this.pendingFreezerSync = false;
       const options = this.freezers.filter(x => !x.legacy);
       const current = this.form?.freezer_id || this.selectedFreezerId || select.value || "";
@@ -217,6 +214,8 @@
       try { sessionStorage.removeItem("fagyaszto_inventory_form_draft_v1"); } catch (_) {}
     }
     render() {
+      // A new form is created only after an explicit save/edit/cancel action.
+      this.formInteractionStarted = false;
       const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const active = this.items.filter(x => Number(x.qty) > 0);
       const total = active.reduce((s,x) => s + Number(x.qty), 0);
@@ -250,7 +249,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.11" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.12" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -281,20 +280,22 @@
           <section class="panel log"><h2>Legutóbbi készletmozgások</h2><div id="logs"></div></section>
         </main>`;
       const $ = s => this.shadowRoot.querySelector(s);
+      // Freeze background selector synchronization as soon as a native selector is opened.
+      // Mobile WebViews can report no activeElement while the native picker is visible.
+      $("#form").addEventListener("pointerdown", e => {
+        if (e.target?.closest?.("select")) this.formInteractionStarted = true;
+      }, true);
+      $("#form").addEventListener("touchstart", e => {
+        if (e.target?.closest?.("select")) this.formInteractionStarted = true;
+      }, {capture:true, passive:true});
+      $("#form").addEventListener("keydown", e => {
+        if (e.target?.tagName === "SELECT") this.formInteractionStarted = true;
+      }, true);
       // Capture-phase listeners record native input/select changes before
       // any other listener can trigger a Home Assistant view update.
       $("#form").addEventListener("input", e => this.captureForm(e), true);
       $("#form").addEventListener("change", e => this.captureForm(e), true);
       $("#form").addEventListener("submit", e => this.save(e));
-      // Flush deferred background work only after focus has left the ENTIRE form.
-      // Do not trust relatedTarget: it is often null in mobile WebViews.
-      $("#form").addEventListener("focusout", () => {
-        queueMicrotask(() => {
-          if (this.isFormControlFocused()) return;
-          if (this.pendingFreezerSync) this.syncFreezerOptions();
-          if (this.pendingViewUpdate) this.updateView();
-        });
-      });
       $("#cancel")?.addEventListener("click", () => {
         this.editing = null;
         this.form = null;
@@ -337,7 +338,7 @@
         this.selectedFreezerId = result.freezer.id;
         this.freezerFilter = "";
       });
-      this.syncFreezerOptions();
+      this.syncFreezerOptions(true);
       this.captureForm();
     }
     async save(e) {
