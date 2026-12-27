@@ -10,7 +10,7 @@ def valid_item(**overrides):
         "id": "f19b8b68-95c3-4f2d-91e1-4f9d1cdb54f2",
         "name": "Csirkemell", "qty": 1.25, "unit": "kg",
         "stored": "2026-12-27", "bestBefore": "2027-06-30",
-        "category": "Húsfélék",
+        "category": "Húsfélék", "freezer_id": "freezer-test",
     }
     item.update(overrides)
     return item
@@ -39,7 +39,7 @@ def test_legacy_html_export_item_is_accepted():
         "id": "f19b8b68-95c3-4f2d-91e1-4f9d1cdb54f2",
         "name": "Fagyasztott borsó", "qty": 2, "unit": "csomag",
         "stored": "2026-12-20", "bestBefore": "2027-12-20",
-        "category": "Zöldségek",
+        "category": "Zöldségek", "freezer_id": "freezer-1",
     }
     assert _validate_item(legacy_item, keep_id=True)["name"] == "Fagyasztott borsó"
 
