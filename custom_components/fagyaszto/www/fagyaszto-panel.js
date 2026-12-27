@@ -52,12 +52,12 @@
     }
     get hass() { return this._hass; }
     connectedCallback() {
+      // Render once on connection. Periodic full-panel polling is intentionally
+      // disabled: mobile browsers close virtual keyboards and native select
+      // popups when their focused controls are replaced during background refresh.
       this.render();
-      this.timer = setInterval(() => {
-        if (this.hass && !this.busy && document.visibilityState === "visible") this.refresh();
-      }, 10000);
     }
-    disconnectedCallback() { clearInterval(this.timer); }
+    disconnectedCallback() {}
     async api(method, path, body) {
       if (!this.hass) throw new Error("A Home Assistant kapcsolat nem érhető el.");
       return this.hass.callApi(method, "fagyaszto" + path, body);
@@ -142,7 +142,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.5" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.6" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
