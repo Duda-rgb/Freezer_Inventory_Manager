@@ -26,7 +26,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 ## Data and security
 
-The integration stores inventory in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser does not use `localStorage` for inventory data. All API views require Home Assistant authentication. No inventory data is sent to GitHub or any third-party service.
+The integration stores inventory in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. No inventory data is sent to GitHub or any third-party service.
 
 The repository must be public for installation as a custom Marketplace repository. This exposes the source code, not the contents of your freezer. The Marketplace's GitHub connection reads the public repository; it does not receive access to the Home Assistant inventory.
 
@@ -122,6 +122,12 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
+
+## Version 1.2.9
+
+- Removed blur-triggered view updates that could fire unexpectedly when moving between controls in mobile WebViews.
+- Persists the complete unfinished form draft on the current device and restores it if Home Assistant remounts or reloads the panel.
+- Clears the local draft only after a successful save or explicit cancellation.
 
 ## Version 1.2.8
 
