@@ -109,3 +109,10 @@ YAML-bejegyzés nem szükséges.
 A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható mentés készíthető. A **Mentés visszatöltése** a kiválasztott fájl ellenőrzött tartalmával lecseréli a jelenlegi készletet és naplót. Az eredeti önálló HTML-alkalmazásból származó JSON-export (termékeket tartalmazó tömb) is visszatölthető.
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
+
+
+## Version 1.2.0
+
+- Added a plus button next to the product freezer selector to create a freezer with a custom name.
+- Added authenticated API endpoints for listing, creating, renaming, and deleting freezer locations.
+- New freezer names are saved in Home Assistant local storage and immediately appear in the selector.
