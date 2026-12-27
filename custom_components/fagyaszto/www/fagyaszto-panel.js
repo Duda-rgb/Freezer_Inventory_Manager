@@ -70,25 +70,76 @@
         this.log = data.log || [];
         this.error = "";
       } catch (e) { this.error = errorMessage(e); }
-      // Never replace the panel DOM while any control has focus. This also
-      // protects open native selects (including the freezer selector) on mobile.
-      const focused = this.shadowRoot.activeElement;
-      if (focused && focused !== this) {
-        this.pendingRender = true;
-        this.updateStats();
-        this.renderList();
-        this.renderLog();
-        return;
-      }
-      this.pendingRender = false;
-      this.render();
+      // Update only data regions. Never replace the form or a focused control.
+      this.updateView();
     }
     async run(fn) {
       if (this.busy) return;
-      this.busy = true; this.render();
+      this.busy = true;
+      this.updateView();
       try { await fn(); await this.refresh(); }
-      catch (e) { this.error = errorMessage(e); this.render(); }
-      finally { this.busy = false; this.render(); }
+      catch (e) { this.error = errorMessage(e); this.updateView(); }
+      finally { this.busy = false; this.updateView(); }
+    }
+    updateView() {
+      if (!this.shadowRoot.querySelector(".wrap")) return;
+      this.updateStats();
+      this.renderList();
+      this.renderLog();
+      const status = this.shadowRoot.querySelector("header .muted:last-child");
+      if (status) status.textContent = this.busy ? "Mentés…" : "Szinkronizálva";
+      let error = this.shadowRoot.querySelector(".error");
+      if (this.error) {
+        if (!error) {
+          error = document.createElement("div");
+          error.className = "error";
+          const layout = this.shadowRoot.querySelector(".layout");
+          if (layout) layout.before(error);
+        }
+        if (error) error.textContent = this.error;
+      } else if (error) error.remove();
+
+      // Refresh freezer options in place, preserving the active native select.
+      const select = this.shadowRoot.querySelector('#form [name="freezer_id"]');
+      if (select) {
+        const current = this.selectedFreezerId || select.value || this.freezerFilter || this.freezers.find(x => !x.legacy)?.id || "";
+        const options = this.freezers.filter(x => !x.legacy);
+        if (select.options.length !== options.length ||
+            options.some((x, i) => select.options[i]?.value !== x.id || select.options[i]?.textContent !== x.name)) {
+          const fragment = document.createDocumentFragment();
+          for (const freezer of options) {
+            const option = document.createElement("option");
+            option.value = freezer.id;
+            option.textContent = freezer.name;
+            fragment.append(option);
+          }
+          select.replaceChildren(fragment);
+        }
+        if (options.some(x => x.id === current)) select.value = current;
+        this.selectedFreezerId = select.value;
+      }
+      const filter = this.shadowRoot.querySelector("#freezerFilter");
+      if (filter) {
+        const current = this.freezerFilter;
+        const options = ['<option value="">Minden fagyasztó</option>', ...this.freezers.filter(x => !x.legacy).map(x => {
+          const option = document.createElement("option");
+          option.value = x.id; option.textContent = x.name;
+          return option;
+        })];
+        const expected = this.freezers.filter(x => !x.legacy);
+        if (filter.options.length !== expected.length + 1 ||
+            expected.some((x, i) => filter.options[i + 1]?.value !== x.id || filter.options[i + 1]?.textContent !== x.name)) {
+          const first = document.createElement("option");
+          first.value = ""; first.textContent = "Minden fagyasztó";
+          const fragment = document.createDocumentFragment(); fragment.append(first);
+          for (const freezer of expected) {
+            const option = document.createElement("option");
+            option.value = freezer.id; option.textContent = freezer.name; fragment.append(option);
+          }
+          filter.replaceChildren(fragment);
+        }
+        filter.value = current;
+      }
     }
     updateStats() {
       const active = this.items.filter(x => Number(x.qty) > 0);
@@ -142,7 +193,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.6" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.7" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -176,13 +227,6 @@
       $("#form").addEventListener("input", () => this.captureForm());
       $("#form").addEventListener("change", () => this.captureForm());
       $("#form").addEventListener("submit", e => this.save(e));
-      this.shadowRoot.addEventListener("focusout", e => {
-        if (this.pendingRender && (!e.relatedTarget || !this.shadowRoot.contains(e.relatedTarget))) {
-          this.captureForm();
-          this.pendingRender = false;
-          this.render();
-        }
-      });
       $("#cancel")?.addEventListener("click", () => {this.editing=null;this.form=null;this.render();});
       $("#freezerFilter").addEventListener("change", e => {this.freezerFilter=e.target.value;this.renderList();});
       this.shadowRoot.querySelector('[name="freezer_id"]')?.addEventListener("change", e => {this.selectedFreezerId=e.target.value;this.captureForm();});
@@ -226,6 +270,8 @@
       e.preventDefault(); const f=new FormData(e.target);
       const data={name:f.get("name").trim(),qty:Number(f.get("qty")),unit:f.get("unit"),category:f.get("category"),freezer_id:f.get("freezer_id"),stored:f.get("stored"),bestBefore:f.get("bestBefore")};
       await this.run(async()=>{if(this.editing)await this.api("PATCH","/items/"+encodeURIComponent(this.editing),data);else await this.api("POST","/items",data);this.editing=null;this.form=null;});
+      // Submission is an explicit user action; reset the form only after save completes.
+      this.render();
     }
     edit(id) {
       const x=this.items.find(i=>i.id===id); if(!x)return;
