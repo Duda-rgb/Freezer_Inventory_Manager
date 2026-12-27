@@ -70,11 +70,12 @@
         this.log = data.log || [];
         this.error = "";
       } catch (e) { this.error = errorMessage(e); }
-      // Do not replace the form DOM while the user is typing: doing so drops
-      // focus, closes the mobile keyboard and can discard the current input.
+      // Never replace the panel DOM while any control has focus. This also
+      // protects open native selects (including the freezer selector) on mobile.
       const focused = this.shadowRoot.activeElement;
-      if (focused && focused.closest && focused.closest("#form")) {
+      if (focused && focused !== this) {
         this.pendingRender = true;
+        this.updateStats();
         this.renderList();
         this.renderLog();
         return;
@@ -88,6 +89,24 @@
       try { await fn(); await this.refresh(); }
       catch (e) { this.error = errorMessage(e); this.render(); }
       finally { this.busy = false; this.render(); }
+    }
+    updateStats() {
+      const active = this.items.filter(x => Number(x.qty) > 0);
+      const total = active.reduce((sum, item) => sum + Number(item.qty), 0);
+      const expired = active.filter(item => item.bestBefore && item.bestBefore < today()).length;
+      const stats = this.shadowRoot.querySelectorAll(".stats .stat b");
+      if (stats.length === 3) {
+        stats[0].textContent = String(active.length);
+        stats[1].textContent = total.toLocaleString("hu-HU");
+        stats[2].textContent = String(expired);
+      }
+    }
+    captureForm() {
+      const form = this.shadowRoot.querySelector("#form");
+      if (!form) return;
+      const values = Object.fromEntries(new FormData(form).entries());
+      this.form = {...(this.form || {}), ...values, qty: values.qty === "" ? "" : Number(values.qty)};
+      if (values.freezer_id) this.selectedFreezerId = values.freezer_id;
     }
     render() {
       const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -123,7 +142,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.3" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.5" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -154,15 +173,19 @@
           <section class="panel log"><h2>Legutóbbi készletmozgások</h2><div id="logs"></div></section>
         </main>`;
       const $ = s => this.shadowRoot.querySelector(s);
+      $("#form").addEventListener("input", () => this.captureForm());
+      $("#form").addEventListener("change", () => this.captureForm());
       $("#form").addEventListener("submit", e => this.save(e));
-      $("#form").addEventListener("focusout", e => {
-        if (this.pendingRender && (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget))) {
+      this.shadowRoot.addEventListener("focusout", e => {
+        if (this.pendingRender && (!e.relatedTarget || !this.shadowRoot.contains(e.relatedTarget))) {
+          this.captureForm();
           this.pendingRender = false;
           this.render();
         }
       });
       $("#cancel")?.addEventListener("click", () => {this.editing=null;this.form=null;this.render();});
       $("#freezerFilter").addEventListener("change", e => {this.freezerFilter=e.target.value;this.renderList();});
+      this.shadowRoot.querySelector('[name="freezer_id"]')?.addEventListener("change", e => {this.selectedFreezerId=e.target.value;this.captureForm();});
       $("#addFreezer").addEventListener("click", () => this.addFreezer());
       $("#search").addEventListener("input", e => {this.search=e.target.value;this.renderList();});
       $("#filter").addEventListener("change", e => {this.filter=e.target.value;this.renderList();});
