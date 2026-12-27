@@ -1,0 +1,17 @@
+name: Marketplace validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  validate-marketplace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate repository for Home Assistant Marketplace
+        uses: hacs/action@main
+        with:
+          category: integration
