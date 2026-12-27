@@ -48,7 +48,12 @@
       // Keep an unfinished form draft across Home Assistant panel remounts
       // and browser WebView reloads. The draft stays on this device only.
       try {
-        const draft = JSON.parse(localStorage.getItem("fagyaszto_inventory_form_draft_v1") || "null");
+        let rawDraft = null;
+        try { rawDraft = localStorage.getItem("fagyaszto_inventory_form_draft_v1"); } catch (_) {}
+        if (!rawDraft) {
+          try { rawDraft = sessionStorage.getItem("fagyaszto_inventory_form_draft_v1"); } catch (_) {}
+        }
+        const draft = JSON.parse(rawDraft || "null");
         if (draft && typeof draft === "object" && draft.form && typeof draft.form === "object") {
           this.form = draft.form;
           this.editing = typeof draft.editing === "string" ? draft.editing : null;
