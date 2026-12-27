@@ -1,3 +1,7 @@
+## 1.2.6 – 2026-12-27
+- A 10 másodperces automatikus teljes panelfrissítés kikapcsolva; mobilon nem zárja be gépelés közben a billentyűzetet vagy a fagyasztóválasztót.
+- A készletműveletek után továbbra is automatikus frissítés történik.
+
 ## 1.2.5 – 2026-12-27
 - Javítva a háttérfrissítés miatti fókuszvesztés és a fagyasztóválasztó megszakadása.
 - A termékűrlap mezői gépelés közben is megőrzik az aktuális értéküket.
