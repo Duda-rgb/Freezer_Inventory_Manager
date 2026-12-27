@@ -7,6 +7,8 @@ A small, self-contained freezer inventory manager for Home Assistant. The interf
 ## Features
 
 - Add, edit, and delete products.
+- Assign products to one of two freezer locations and filter the inventory by freezer.
+- Existing inventory is automatically assigned to freezer 1 during migration; product and movement records are retained.
 - Track quantity, unit, storage date, best-before date, and category.
 - Record partial or full withdrawals; the server rejects quantities larger than the current stock.
 - Search and filter the inventory.
@@ -63,6 +65,8 @@ A Freezer Inventory Manager egy egyszerű, saját Home Assistant-példányon fut
 ### Funkciók
 
 - Termékek felvétele, szerkesztése és törlése.
+- Termékek hozzárendelése két fagyasztóhoz és a készlet szűrése fagyasztónként.
+- A korábbi készlet az 1. fagyasztóhoz kerül át, a meglévő termék- és naplóadatok megőrzésével.
 - Mennyiség, mértékegység, betárolási dátum, minőségmegőrzési dátum és kategória nyilvántartása.
 - Részleges vagy teljes kivétel rögzítése; a szerver nem enged a készletnél nagyobb mennyiséget kivenni.
 - Keresés és kategóriaszűrés.
