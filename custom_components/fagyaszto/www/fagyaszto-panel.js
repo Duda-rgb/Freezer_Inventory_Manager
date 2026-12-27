@@ -80,7 +80,8 @@
         this.log = data.log || [];
         this.error = "";
       } catch (e) { this.error = errorMessage(e); }
-      // Update only data regions. Never replace the form or a focused control.
+      // Populate the form selector separately, and only when it is not active.
+      this.syncFreezerOptions();
       this.updateView();
     }
     async run(fn) {
@@ -94,17 +95,9 @@
     updateView(force = false) {
       if (!this.shadowRoot.querySelector(".wrap")) return;
 
-      // Mobile WebViews can dismiss the keyboard or close a native picker when
-      // any nearby DOM is mutated during an active form interaction. Defer all
-      // view updates until focus has left the form; never replace the form node.
-      const form = this.shadowRoot.querySelector("#form");
-      const focused = this.shadowRoot.activeElement;
-      if (!force && form && focused && form.contains(focused) &&
-          ["INPUT", "SELECT", "TEXTAREA"].includes(focused.tagName)) {
-        this.pendingViewUpdate = true;
-        return;
-      }
-      this.pendingViewUpdate = false;
+      // Background refreshes may update inventory data regions only.
+      // Form controls are deliberately excluded: mutating native selects while
+      // a mobile WebView is handling a selection can discard the whole draft.
       this.updateStats();
       this.renderList();
       this.renderLog();
@@ -121,25 +114,6 @@
         if (error) error.textContent = this.error;
       } else if (error) error.remove();
 
-      // Refresh freezer options in place, preserving the active native select.
-      const select = this.shadowRoot.querySelector('#form [name="freezer_id"]');
-      if (select) {
-        const current = this.selectedFreezerId || select.value || this.freezerFilter || this.freezers.find(x => !x.legacy)?.id || "";
-        const options = this.freezers.filter(x => !x.legacy);
-        if (select.options.length !== options.length ||
-            options.some((x, i) => select.options[i]?.value !== x.id || select.options[i]?.textContent !== x.name)) {
-          const fragment = document.createDocumentFragment();
-          for (const freezer of options) {
-            const option = document.createElement("option");
-            option.value = freezer.id;
-            option.textContent = freezer.name;
-            fragment.append(option);
-          }
-          select.replaceChildren(fragment);
-        }
-        if (options.some(x => x.id === current)) select.value = current;
-        this.selectedFreezerId = select.value;
-      }
       const filter = this.shadowRoot.querySelector("#freezerFilter");
       if (filter) {
         const current = this.freezerFilter;
@@ -158,6 +132,30 @@
         filter.value = current;
       }
     }
+    syncFreezerOptions() {
+      const select = this.shadowRoot.querySelector('#form [name="freezer_id"]');
+      if (!select) return;
+      // Never replace options while the native mobile picker is open.
+      if (this.shadowRoot.activeElement === select) return;
+      const options = this.freezers.filter(x => !x.legacy);
+      const current = this.form?.freezer_id || this.selectedFreezerId || select.value || "";
+      const validCurrent = options.some(x => x.id === current) ? current : (options[0]?.id || "");
+      const matches = select.options.length === options.length &&
+        options.every((x, i) => select.options[i]?.value === x.id && select.options[i]?.textContent === x.name);
+      if (!matches) {
+        const fragment = document.createDocumentFragment();
+        for (const freezer of options) {
+          const option = document.createElement("option");
+          option.value = freezer.id;
+          option.textContent = freezer.name;
+          fragment.append(option);
+        }
+        select.replaceChildren(fragment);
+      }
+      select.value = validCurrent;
+      this.selectedFreezerId = validCurrent;
+      if (this.form) this.form.freezer_id = validCurrent;
+    }
     updateStats() {
       const active = this.items.filter(x => Number(x.qty) > 0);
       const total = active.reduce((sum, item) => sum + Number(item.qty), 0);
@@ -172,15 +170,20 @@
     captureForm(event) {
       const form = this.shadowRoot.querySelector("#form");
       if (!form) return;
-      // Read the complete form on every edit, not just the event target.
-      // This also captures fields whose mobile change event has not fired yet.
-      const values = {};
+      const values = {...(this.form || {})};
+      // Read the complete form, then explicitly take the changed control's
+      // value. This prevents a mobile select's just-chosen value from being
+      // overwritten by a stale value read from another control.
       for (const field of Array.from(form.elements)) {
         if (!field.name || field.type === "submit" || field.type === "button") continue;
         values[field.name] = field.value;
       }
+      const changed = event?.target;
+      if (changed?.name && changed.form === form) values[changed.name] = changed.value;
       this.form = values;
-      if (values.freezer_id) this.selectedFreezerId = values.freezer_id;
+      if (changed?.name === "freezer_id" || values.freezer_id) {
+        this.selectedFreezerId = values.freezer_id || "";
+      }
       try {
         localStorage.setItem("fagyaszto_inventory_form_draft_v1", JSON.stringify({
           form: this.form,
@@ -227,7 +230,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.9" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.10" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -258,8 +261,10 @@
           <section class="panel log"><h2>Legutóbbi készletmozgások</h2><div id="logs"></div></section>
         </main>`;
       const $ = s => this.shadowRoot.querySelector(s);
-      $("#form").addEventListener("input", e => this.captureForm(e));
-      $("#form").addEventListener("change", e => this.captureForm(e));
+      // Capture-phase listeners record native input/select changes before
+      // any other listener can trigger a Home Assistant view update.
+      $("#form").addEventListener("input", e => this.captureForm(e), true);
+      $("#form").addEventListener("change", e => this.captureForm(e), true);
       $("#form").addEventListener("submit", e => this.save(e));
       // Do not trigger any view update on blur/focus changes. Some mobile
       // WebViews report relatedTarget as null while moving between controls,
@@ -271,7 +276,6 @@
         this.render();
       });
       $("#freezerFilter").addEventListener("change", e => {this.freezerFilter=e.target.value;this.renderList();});
-      this.shadowRoot.querySelector('[name="freezer_id"]')?.addEventListener("change", e => {this.selectedFreezerId=e.target.value;this.captureForm();});
       $("#addFreezer").addEventListener("click", () => this.addFreezer());
       $("#search").addEventListener("input", e => {this.search=e.target.value;this.renderList();});
       $("#filter").addEventListener("change", e => {this.filter=e.target.value;this.renderList();});
@@ -307,6 +311,8 @@
         this.selectedFreezerId = result.freezer.id;
         this.freezerFilter = "";
       });
+      this.syncFreezerOptions();
+      this.captureForm();
     }
     async save(e) {
       e.preventDefault(); const f=new FormData(e.target);
