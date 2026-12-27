@@ -62,10 +62,8 @@
     }
     get hass() { return this._hass; }
     connectedCallback() {
-      // Render once on connection. Periodic full-panel polling is intentionally
-      // disabled: mobile browsers close virtual keyboards and native select
-      // popups when their focused controls are replaced during background refresh.
-      this.render();
+      // Reconnection must not rebuild the form or discard live control state.
+      if (!this.shadowRoot.querySelector(".wrap")) this.render();
     }
     disconnectedCallback() {}
     async api(method, path, body) {
@@ -95,9 +93,14 @@
     updateView(force = false) {
       if (!this.shadowRoot.querySelector(".wrap")) return;
 
-      // Background refreshes may update inventory data regions only.
-      // Form controls are deliberately excluded: mutating native selects while
-      // a mobile WebView is handling a selection can discard the whole draft.
+      // Do not mutate ANY part of the panel while a form control is active.
+      // Mobile WebViews can dismiss native pickers or lose form state even when
+      // a different select in the same form is changed.
+      if (this.isFormControlFocused()) {
+        this.pendingViewUpdate = true;
+        return;
+      }
+      this.pendingViewUpdate = false;
       this.updateStats();
       this.renderList();
       this.renderLog();
@@ -132,11 +135,21 @@
         filter.value = current;
       }
     }
+    isFormControlFocused() {
+      const form = this.shadowRoot.querySelector("#form");
+      const focused = this.shadowRoot.activeElement;
+      return Boolean(form && focused && form.contains(focused) &&
+        ["INPUT", "SELECT", "TEXTAREA"].includes(focused.tagName));
+    }
     syncFreezerOptions() {
       const select = this.shadowRoot.querySelector('#form [name="freezer_id"]');
       if (!select) return;
-      // Never replace options while the native mobile picker is open.
-      if (this.shadowRoot.activeElement === select) return;
+      // Do not touch even a different selector while any form control is active.
+      if (this.isFormControlFocused()) {
+        this.pendingFreezerSync = true;
+        return;
+      }
+      this.pendingFreezerSync = false;
       const options = this.freezers.filter(x => !x.legacy);
       const current = this.form?.freezer_id || this.selectedFreezerId || select.value || "";
       const validCurrent = options.some(x => x.id === current) ? current : (options[0]?.id || "");
@@ -184,17 +197,19 @@
       if (changed?.name === "freezer_id" || values.freezer_id) {
         this.selectedFreezerId = values.freezer_id || "";
       }
-      try {
-        localStorage.setItem("fagyaszto_inventory_form_draft_v1", JSON.stringify({
-          form: this.form,
-          editing: this.editing,
-          selectedFreezerId: this.selectedFreezerId
-        }));
-      } catch (_) { /* The form remains usable if browser storage is unavailable. */ }
+      const draft = JSON.stringify({
+        form: this.form,
+        editing: this.editing,
+        selectedFreezerId: this.selectedFreezerId
+      });
+      // Keep both persistent and tab-session copies. The second copy is a
+      // fallback for embedded mobile browsers with restricted local storage.
+      try { localStorage.setItem("fagyaszto_inventory_form_draft_v1", draft); } catch (_) {}
+      try { sessionStorage.setItem("fagyaszto_inventory_form_draft_v1", draft); } catch (_) {}
     }
     clearFormDraft() {
-      try { localStorage.removeItem("fagyaszto_inventory_form_draft_v1"); }
-      catch (_) { /* Ignore unavailable browser storage. */ }
+      try { localStorage.removeItem("fagyaszto_inventory_form_draft_v1"); } catch (_) {}
+      try { sessionStorage.removeItem("fagyaszto_inventory_form_draft_v1"); } catch (_) {}
     }
     render() {
       const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -230,7 +245,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.10" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.11" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -266,9 +281,15 @@
       $("#form").addEventListener("input", e => this.captureForm(e), true);
       $("#form").addEventListener("change", e => this.captureForm(e), true);
       $("#form").addEventListener("submit", e => this.save(e));
-      // Do not trigger any view update on blur/focus changes. Some mobile
-      // WebViews report relatedTarget as null while moving between controls,
-      // which previously caused a deferred update at the wrong time.
+      // Flush deferred background work only after focus has left the ENTIRE form.
+      // Do not trust relatedTarget: it is often null in mobile WebViews.
+      $("#form").addEventListener("focusout", () => {
+        queueMicrotask(() => {
+          if (this.isFormControlFocused()) return;
+          if (this.pendingFreezerSync) this.syncFreezerOptions();
+          if (this.pendingViewUpdate) this.updateView();
+        });
+      });
       $("#cancel")?.addEventListener("click", () => {
         this.editing = null;
         this.form = null;
