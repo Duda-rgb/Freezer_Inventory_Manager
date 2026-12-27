@@ -1,3 +1,8 @@
+## 1.4.2 – 2026-12-27
+- A generált receptek külön-külön bezárhatók a receptkártyán megjelenő „× Bezárás” gombbal.
+- A bezárás csak az adott receptet távolítja el az aktuális felületről; a fagyasztókészletet és a készletnaplót nem módosítja.
+- A frontend gyorsítótár-verziója 1.4.2-re emelve.
+
 ## 1.4.1 – 2026-12-27
 - Javítva a receptkártyák tápértékblokkjának láthatósága: hangsúlyosabb keret, kontrasztosabb energiaértékek és kényszerített láthatóság.
 - A frontend gyorsítótár-verziója 1.4.1-re emelve, hogy a Home Assistant új JavaScript-fájlt töltsön be.
