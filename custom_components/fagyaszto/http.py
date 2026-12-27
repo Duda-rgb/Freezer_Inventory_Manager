@@ -230,6 +230,96 @@ class FagyasztoTakeView(BaseFagyasztoView):
         return web.json_response(result)
 
 
+
+class FagyasztoFreezersView(BaseFagyasztoView):
+    """List and create freezer locations."""
+
+    url = f"{API_BASE}/freezers"
+    name = "api:fagyaszto:freezers"
+
+    async def get(self, request: web.Request) -> web.Response:
+        snapshot = await self.store.async_snapshot()
+        return web.json_response({"freezers": snapshot.get("freezers", DEFAULT_FREEZERS)})
+
+    async def post(self, request: web.Request) -> web.Response:
+        try:
+            payload = await self._body(request)
+            name = payload.get("name")
+            if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40:
+                raise InputError("A fagyasztó neve kötelező, legfeljebb 40 karakter lehet.")
+            name = name.strip()
+        except InputError as err:
+            return _json_error(str(err))
+        freezer = {"id": "freezer-" + str(uuid.uuid4()), "name": name}
+
+        def mutate(data: dict) -> None:
+            data.setdefault("freezers", list(DEFAULT_FREEZERS))
+            if len(data["freezers"]) >= 20:
+                raise InputError("Legfeljebb 20 fagyasztó vehető fel.")
+            if any(f["name"].casefold() == name.casefold() for f in data["freezers"]):
+                raise InputError("Már létezik ilyen nevű fagyasztó.")
+            data["freezers"].append(freezer)
+
+        try:
+            result = await self.store.async_mutate(mutate)
+        except InputError as err:
+            return _json_error(str(err), 409)
+        return web.json_response({"freezer": freezer, "freezers": result["freezers"]}, status=201)
+
+
+class FagyasztoFreezerView(BaseFagyasztoView):
+    """Rename or delete a freezer location."""
+
+    url = f"{API_BASE}/freezers/{{freezer_id}}"
+    name = "api:fagyaszto:freezer"
+
+    async def patch(self, request: web.Request, freezer_id: str) -> web.Response:
+        try:
+            payload = await self._body(request)
+            name = payload.get("name")
+            if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40:
+                raise InputError("A fagyasztó neve kötelező, legfeljebb 40 karakter lehet.")
+            name = name.strip()
+        except InputError as err:
+            return _json_error(str(err))
+
+        def mutate(data: dict) -> None:
+            if any(f["id"] != freezer_id and f["name"].casefold() == name.casefold() for f in data["freezers"]):
+                raise InputError("Már létezik ilyen nevű fagyasztó.")
+            for freezer in data["freezers"]:
+                if freezer["id"] == freezer_id:
+                    freezer["name"] = name
+                    return
+            raise KeyError(freezer_id)
+
+        try:
+            result = await self.store.async_mutate(mutate)
+        except InputError as err:
+            return _json_error(str(err), 409)
+        except KeyError:
+            return _json_error("A fagyasztó nem található.", 404)
+        return web.json_response({"freezers": result["freezers"]})
+
+    async def delete(self, request: web.Request, freezer_id: str) -> web.Response:
+        def mutate(data: dict) -> None:
+            if len(data["freezers"]) <= 1:
+                raise InputError("Legalább egy fagyasztónak maradnia kell.")
+            if any(item.get("freezer_id") == freezer_id for item in data["items"]):
+                raise InputError("A fagyasztó nem törölhető, mert termékek tartoznak hozzá.")
+            before = len(data["freezers"])
+            data["freezers"] = [f for f in data["freezers"] if f["id"] != freezer_id]
+            if len(data["freezers"]) == before:
+                raise KeyError(freezer_id)
+
+        try:
+            result = await self.store.async_mutate(mutate)
+        except InputError as err:
+            return _json_error(str(err), 409)
+        except KeyError:
+            return _json_error("A fagyasztó nem található.", 404)
+        return web.json_response({"freezers": result["freezers"]})
+
+
 class FagyasztoImportView(BaseFagyasztoView):
     url = f"{API_BASE}/import"
     name = "api:fagyaszto:import"
