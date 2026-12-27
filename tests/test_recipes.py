@@ -23,6 +23,14 @@ def recipe(ingredients):
         "prep_minutes": 40,
         "servings": 4,
         "difficulty": "Közepes",
+        "nutrition": {
+            "kcal_per_serving": 520,
+            "kcal_total": 2080,
+            "protein_g_per_serving": 38,
+            "carbs_g_per_serving": 52,
+            "fat_g_per_serving": 18,
+            "fiber_g_per_serving": 6,
+        },
         "ingredients": ingredients,
         "steps": ["Első lépés.", "Második lépés.", "Harmadik lépés."],
     }
@@ -85,3 +93,35 @@ def test_rejects_synonyms_instead_of_exact_inventory_names():
         {"f1": "Nagy fagyasztó", "f2": "Konyhai fagyasztó"},
     )
     assert result is None
+
+
+
+def test_returns_estimated_nutrition_values():
+    result = _validate_recipe(
+        recipe([{"name": "Csirkemell", "qty": 0.5, "unit": "kg"}]),
+        stock_snapshot(),
+        {"f1": "Nagy fagyasztó", "f2": "Konyhai fagyasztó"},
+    )
+    assert result is not None
+    assert result["nutrition"] == {
+        "kcal_per_serving": 520.0,
+        "kcal_total": 2080.0,
+        "protein_g_per_serving": 38.0,
+        "carbs_g_per_serving": 52.0,
+        "fat_g_per_serving": 18.0,
+        "fiber_g_per_serving": 6.0,
+    }
+
+
+def test_rejects_missing_or_invalid_nutrition_values():
+    candidate = recipe([{"name": "Csirkemell", "qty": 0.5, "unit": "kg"}])
+    del candidate["nutrition"]["fiber_g_per_serving"]
+    assert _validate_recipe(
+        candidate, stock_snapshot(), {"f1": "Nagy fagyasztó", "f2": "Konyhai fagyasztó"}
+    ) is None
+
+    candidate = recipe([{"name": "Csirkemell", "qty": 0.5, "unit": "kg"}])
+    candidate["nutrition"]["kcal_per_serving"] = float("nan")
+    assert _validate_recipe(
+        candidate, stock_snapshot(), {"f1": "Nagy fagyasztó", "f2": "Konyhai fagyasztó"}
+    ) is None
