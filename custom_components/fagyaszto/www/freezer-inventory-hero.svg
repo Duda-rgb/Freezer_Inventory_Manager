@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">Freezer Inventory Manager</title>
+<desc id="desc">Modern blue illustration of an organized chest freezer, snowflake and inventory checklist.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061b3d"/><stop offset=".55" stop-color="#0756a4"/><stop offset="1" stop-color="#13a9e8"/></linearGradient>
+ <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5fdff"/><stop offset="1" stop-color="#8fcdf5"/></linearGradient>
+ <linearGradient id="lid" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dff7ff"/><stop offset="1" stop-color="#5caee8"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8efff" stop-opacity=".85"/><stop offset="1" stop-color="#1673bf" stop-opacity=".9"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
+ <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#b9eaff" opacity=".22"/></pattern>
+</defs>
+<rect width="1200" height="420" rx="28" fill="url(#bg)"/><rect width="1200" height="420" rx="28" fill="url(#dots)"/>
+<circle cx="1030" cy="80" r="120" fill="#42c9ff" opacity=".12"/><circle cx="95" cy="370" r="160" fill="#42c9ff" opacity=".1"/>
+<g opacity=".95" transform="translate(1010 105)" stroke="#e9fbff" stroke-width="9" stroke-linecap="round" fill="none">
+ <path d="M0 -57V57M-49 -28L49 28M-49 28L49 -28"/>
+ <path d="M0 -57l-14 15m14-15 14 15M0 57l-14-15m14 15 14-15M-49 -28l20 1m-20-1 8 19M49 28l-20-1m20 1-8-19M-49 28l8-19m-8 19 20-1M49-28l-8 19m8-19-20 1"/>
+</g>
+<g transform="translate(90 70)">
+ <ellipse cx="350" cy="300" rx="300" ry="25" fill="#00152f" opacity=".45" filter="url(#shadow)"/>
+ <path d="M82 112L160 42Q174 29 194 29H594Q610 29 620 44L681 112Z" fill="url(#lid)" stroke="#d7f5ff" stroke-width="8"/>
+ <path d="M95 115H680L645 151H120Z" fill="#63b5ed" stroke="#d4f4ff" stroke-width="6"/>
+ <path d="M110 158H670L645 318Q642 340 618 340H157Q132 340 128 318Z" fill="url(#ice)" stroke="#e5faff" stroke-width="8"/>
+ <path d="M140 178H641L620 300H160Z" fill="#0c5794" stroke="#6fc8f5" stroke-width="6"/>
+ <g stroke="#d8f6ff" stroke-width="4" opacity=".9">
+  <path d="M167 203H614M162 244H607M158 283H600"/>
+ </g>
+ <g>
+  <rect x="178" y="185" width="110" height="65" rx="12" fill="#2f91d4" stroke="#bcefff" stroke-width="4"/>
+  <rect x="300" y="185" width="110" height="65" rx="12" fill="#267fc4" stroke="#bcefff" stroke-width="4"/>
+  <rect x="422" y="185" width="110" height="65" rx="12" fill="#268eaf" stroke="#bcefff" stroke-width="4"/>
+  <rect x="188" y="196" width="90" height="43" rx="8" fill="#9bdc9a"/>
+  <rect x="310" y="196" width="90" height="43" rx="8" fill="#eaa1a0"/>
+  <rect x="432" y="196" width="90" height="43" rx="8" fill="#8bd6b1"/>
+  <path d="M185 262H570L558 293H197Z" fill="#d5f3ff" opacity=".9"/>
+ </g>
+ <path d="M110 158L128 318Q132 340 157 340H618Q642 340 645 318L670 158" fill="none" stroke="#e8fbff" stroke-width="8"/>
+ <path d="M110 158H670" stroke="#fff" stroke-width="8"/>
+ <rect x="350" y="340" width="42" height="15" rx="7" fill="#b9eaff"/><rect x="535" y="340" width="42" height="15" rx="7" fill="#b9eaff"/>
+</g>
+<g transform="translate(730 210)">
+ <rect x="0" y="0" width="330" height="165" rx="20" fill="#052c5b" opacity=".4"/>
+ <rect x="12" y="-12" width="306" height="165" rx="18" fill="#f3fbff" stroke="#b9eaff" stroke-width="7"/>
+ <path d="M145 -26h42v22h-42z" fill="#27a8eb"/><rect x="145" y="-37" width="42" height="18" rx="8" fill="#7bd7ff"/>
+ <g fill="none" stroke="#0875c5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="42" y="28" width="30" height="30" rx="6"/><path d="M48 43l9 9 18-21"/>
+  <rect x="42" y="78" width="30" height="30" rx="6"/><path d="M48 93l9 9 18-21"/>
+  <rect x="42" y="128" width="30" height="18" rx="5"/>
+ </g>
+ <g fill="#4e9ed4"><rect x="91" y="34" width="166" height="9" rx="4"/><rect x="91" y="51" width="125" height="7" rx="3"/><rect x="91" y="84" width="166" height="9" rx="4"/><rect x="91" y="101" width="125" height="7" rx="3"/><rect x="91" y="132" width="166" height="9" rx="4"/></g>
+</g>
+<g transform="translate(88 342)" fill="#e8faff" opacity=".95">
+ <text x="0" y="0" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="3">SMART HOME · LOCAL INVENTORY</text>
+</g>
+</svg>
