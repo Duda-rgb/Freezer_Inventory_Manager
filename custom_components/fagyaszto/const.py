@@ -1,4 +1,4 @@
-undefined"""Constants for Freezer Inventory Manager."""
+"""Constants for Freezer Inventory Manager."""
 
 DOMAIN = "fagyaszto"
 TITLE = "Freezer Inventory Manager"
