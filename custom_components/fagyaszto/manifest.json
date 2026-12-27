@@ -1,0 +1,19 @@
+{
+  "domain": "fagyaszto",
+  "name": "Freezer Inventory Manager",
+  "codeowners": [
+    "@Duda-rgb"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/Duda-rgb/Freezer_Inventory_Manager-1.0.0",
+  "issue_tracker": "https://github.com/Duda-rgb/Freezer_Inventory_Manager-1.0.0/issues",
+  "version": "1.0.0",
+  "iot_class": "local_push",
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom"
+  ],
+  "requirements": [],
+  "single_config_entry": true
+}
