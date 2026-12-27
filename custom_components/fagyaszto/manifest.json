@@ -7,7 +7,7 @@
   "config_flow": true,
   "documentation": "https://github.com/Duda-rgb/Freezer_Inventory_Manager",
   "issue_tracker": "https://github.com/Duda-rgb/Freezer_Inventory_Manager/issues",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "iot_class": "local_push",
   "dependencies": [
     "frontend",
