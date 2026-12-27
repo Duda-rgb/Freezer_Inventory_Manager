@@ -1,3 +1,6 @@
+## 1.3.1 – 2026-12-27
+- Javítva a Gemini API-kulcs beállítási felületének 500-as hibája: az OptionsFlow már a Home Assistant által biztosított `config_entry` tulajdonságot használja, a régi konstruktoros hozzárendelés nélkül.
+
 ## 1.3.0 – 2026-12-27
 - Új, opcionális Gemini AI receptajánló, amely kizárólag a felhasználó kézi gombnyomására indul el; nincs automatikus vagy időzített generálás.
 - A Gemini csak kézi kéréskor kapja meg az összes fagyasztó aktív készlettételeinek nevét, mennyiségét, mértékegységét, kategóriáját és a fagyasztó nevét.
