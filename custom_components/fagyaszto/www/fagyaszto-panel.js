@@ -38,6 +38,8 @@
       super();
       this.attachShadow({mode:"open"});
       this.items = [];
+      this.freezers = [];
+      this.freezerFilter = "";
       this.log = [];
       this.hass = null;
       this.editing = null;
@@ -63,6 +65,7 @@
       try {
         const data = await this.api("GET", "/items");
         this.items = data.items || [];
+        this.freezers = data.freezers || [{id:"freezer-1",name:"1. fagyasztó"},{id:"freezer-2",name:"2. fagyasztó"}];
         this.log = data.log || [];
         this.error = "";
       } catch (e) { this.error = errorMessage(e); }
@@ -121,6 +124,7 @@
               <label>Termék neve</label><input name="name" maxlength="70" required placeholder="pl. Csirkemell" value="${esc(this.form?.name||"")}" />
               <div class="grid"><div><label>Mennyiség</label><input name="qty" type="number" min="0.001" max="1000000000" step="0.001" required value="${esc(this.form?.qty||1)}"></div>
               <div><label>Mértékegység</label><select name="unit">${units.map(x=>'<option '+((this.form?.unit||"csomag")===x?"selected":"")+'>'+x+'</option>').join("")}</select></div></div>
+              <label>Fagyasztó</label><select name="freezer_id">${this.freezers.map(x=>'<option value="'+esc(x.id)+'" '+((this.form?.freezer_id||this.freezerFilter||this.freezers[0]?.id)===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select>
               <label>Kategória</label><select name="category">${categories.map(x=>'<option '+((this.form?.category||"Egyéb")===x?"selected":"")+'>'+x+'</option>').join("")}</select>
               <div class="grid"><div><label>Betárolás dátuma</label><input name="stored" type="date" value="${esc(this.form?.stored||today())}"></div>
               <div><label>Minőségmegőrzés</label><input name="bestBefore" type="date" value="${esc(this.form?.bestBefore||"")}"></div></div>
@@ -129,7 +133,7 @@
             </form>
             <section class="panel">
               <h2>Fagyasztó készlete</h2>
-              <div class="toolbar"><input id="search" placeholder="Keresés a termékek között…" value="${esc(this.search||"")}"><select id="filter"><option value="">Minden kategória</option>${categories.map(x=>'<option '+(this.filter===x?"selected":"")+'>'+x+'</option>').join("")}</select></div>
+              <div class="toolbar"><select id="freezerFilter"><option value="">Minden fagyasztó</option>${this.freezers.map(x=>'<option value="'+esc(x.id)+'" '+(this.freezerFilter===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select><input id="search" placeholder="Keresés a termékek között…" value="${esc(this.search||"")}"><select id="filter"><option value="">Minden kategória</option>${categories.map(x=>'<option '+(this.filter===x?"selected":"")+'>'+x+'</option>').join("")}</select></div>
               <div class="list" id="list"></div>
               <div class="toolbar" style="margin-top:14px"><button id="export">JSON mentés</button><button id="import">Mentés visszatöltése</button><input id="file" type="file" accept="application/json,.json" hidden></div>
               <div class="muted">A visszatöltés a jelenlegi készletet lecseréli.</div>
@@ -140,6 +144,7 @@
       const $ = s => this.shadowRoot.querySelector(s);
       $("#form").addEventListener("submit", e => this.save(e));
       $("#cancel")?.addEventListener("click", () => {this.editing=null;this.form=null;this.render();});
+      $("#freezerFilter").addEventListener("change", e => {this.freezerFilter=e.target.value;this.renderList();});
       $("#search").addEventListener("input", e => {this.search=e.target.value;this.renderList();});
       $("#filter").addEventListener("change", e => {this.filter=e.target.value;this.renderList();});
       $("#export").addEventListener("click", () => this.exportData());
@@ -150,7 +155,7 @@
     renderList() {
       const root=this.shadowRoot.querySelector("#list"); if(!root)return;
       const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-      const rows=this.items.filter(x=>Number(x.qty)>0 && (x.name.toLocaleLowerCase("hu-HU").includes((this.search||"").toLocaleLowerCase("hu-HU"))) && (!this.filter||x.category===this.filter)).sort((a,b)=>a.name.localeCompare(b.name,"hu"));
+      const rows=this.items.filter(x=>Number(x.qty)>0 && (!this.freezerFilter||x.freezer_id===this.freezerFilter) && (x.name.toLocaleLowerCase("hu-HU").includes((this.search||"").toLocaleLowerCase("hu-HU"))) && (!this.filter||x.category===this.filter)).sort((a,b)=>a.name.localeCompare(b.name,"hu"));
       root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><div class="name">'+esc(x.name)+'</div><div class="meta">'+esc(x.category)+' · Betárolva: '+esc(x.stored||"—")+' · Minőségmegőrzés: <span class="'+(x.bestBefore&&x.bestBefore<today()?"expired":"")+'">'+esc(x.bestBefore||"—")+'</span></div><div class="actions"><button data-take="'+esc(x.id)+'">Kivétel</button><button data-edit="'+esc(x.id)+'">Szerkesztés</button><button class="danger" data-del="'+esc(x.id)+'">Törlés</button></div></div><div class="qty">'+esc(Number(x.qty).toLocaleString("hu-HU"))+' '+esc(x.unit)+'</div></article>').join(""):'<div class="empty">Nincs megjeleníthető termék. Vedd fel az első tételt az űrlapon.</div>';
       root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>this.edit(b.dataset.edit));
       root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>this.remove(b.dataset.del));
@@ -165,7 +170,7 @@
     }
     async save(e) {
       e.preventDefault(); const f=new FormData(e.target);
-      const data={name:f.get("name").trim(),qty:Number(f.get("qty")),unit:f.get("unit"),category:f.get("category"),stored:f.get("stored"),bestBefore:f.get("bestBefore")};
+      const data={name:f.get("name").trim(),qty:Number(f.get("qty")),unit:f.get("unit"),category:f.get("category"),freezer_id:f.get("freezer_id"),stored:f.get("stored"),bestBefore:f.get("bestBefore")};
       await this.run(async()=>{if(this.editing)await this.api("PATCH","/items/"+encodeURIComponent(this.editing),data);else await this.api("POST","/items",data);this.editing=null;this.form=null;});
     }
     edit(id) {
@@ -183,7 +188,7 @@
       await this.run(()=>this.api("POST","/items/"+encodeURIComponent(id)+"/take",{qty}));
     }
     exportData() {
-      const blob=new Blob([JSON.stringify({schema_version:1,items:this.items,log:this.log},null,2)],{type:"application/json"});
+      const blob=new Blob([JSON.stringify({schema_version:2,freezers:this.freezers,items:this.items,log:this.log},null,2)],{type:"application/json"});
       const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="fagyaszto-mentes-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
     async importData(e) {
@@ -192,7 +197,8 @@
         const raw=JSON.parse(await file.text()),items=Array.isArray(raw)?raw:raw.items,log=Array.isArray(raw)?[]:(raw.log||[]);
         if(!Array.isArray(items)||!Array.isArray(log))throw new Error("A fájl nem megfelelő fagyasztómentés.");
         if(!confirm("A jelenlegi készlet és napló lecserélődik. Folytatod?"))return;
-        await this.run(()=>this.api("POST","/import",{items,log}));
+        const freezers=Array.isArray(raw)?this.freezers:(raw.freezers||this.freezers);
+        await this.run(()=>this.api("POST","/import",{freezers,items,log}));
       } catch(err) {alert("Nem sikerült visszatölteni: " + errorMessage(err));}
       finally {e.target.value="";}
     }
