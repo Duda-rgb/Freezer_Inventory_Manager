@@ -358,6 +358,14 @@ class FagyasztoImportView(BaseFagyasztoView):
             if len(ids) != len(set(ids)):
                 raise InputError("A mentésben ismétlődő termékazonosító található.")
             log = [_validate_log_event(event) for event in raw_log]
+            custom_freezers = [freezer for freezer in freezers if not freezer.get("legacy")]
+            legacy_ids = {freezer["id"] for freezer in freezers if freezer.get("legacy")}
+            if custom_freezers and legacy_ids:
+                target_id = custom_freezers[0]["id"]
+                for item in items:
+                    if item.get("freezer_id") in legacy_ids:
+                        item["freezer_id"] = target_id
+                freezers = custom_freezers
         except InputError as err:
             return _json_error(str(err))
         data = {"schema_version": 2, "freezers": freezers, "items": items, "log": log}
