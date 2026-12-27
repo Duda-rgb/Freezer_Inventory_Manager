@@ -30,14 +30,11 @@ class FagyasztoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry):
         """Return the options flow for Gemini credentials."""
-        return FagyasztoOptionsFlow(config_entry)
+        return FagyasztoOptionsFlow()
 
 
 class FagyasztoOptionsFlow(config_entries.OptionsFlow):
     """Configure the optional Gemini API key."""
-
-    def __init__(self, config_entry):
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input=None):
         """Save or clear the Gemini API key."""
