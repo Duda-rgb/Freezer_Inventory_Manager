@@ -1,3 +1,8 @@
+## 1.2.12 – 2026-12-27
+- A mobilos űrlapmezők változásakor már kizárólag a ténylegesen módosított mező kerül mentésre; a többi mező értékét nem olvassa vissza a program a natív választó bezárásakor.
+- Az első felhasználói interakciótól kezdve a háttérfrissítés nem szinkronizálja újra az űrlap fagyasztóválasztóját.
+- A piszkozat mentése külön metódusba került, így az új fagyasztó kiválasztása is következetesen megőrződik.
+
 ## 1.2.11 – 2026-12-27
 - A panel újracsatlakozásakor nem épül újra a már létező űrlap.
 - Amíg bármelyik űrlapmező aktív, semmilyen panelrész és legördülő lista nem módosul háttérfrissítésből.
