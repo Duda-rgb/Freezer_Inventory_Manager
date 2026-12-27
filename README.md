@@ -24,6 +24,8 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 - Synchronize multiple signed-in Home Assistant clients through the Home Assistant API.
 - Optional, manually triggered Gemini AI recipe recommendations using all active freezer stock.
 - Strict server-side recipe validation rejects any recipe with a missing ingredient or insufficient quantity.
+- Recipe cards show estimated kcal per serving and complete recipe, plus protein, carbohydrates, fat, and fiber per serving.
+- Temporary Gemini overload and network failures are retried automatically up to two times. No calorie goals, meal logs, or personal nutrition profiles are included.
 - No external database, cloud storage, helper entity, or `configuration.yaml` entry; a Gemini API key is needed only for the optional recipe feature.
 
 ## Data and security
@@ -90,6 +92,8 @@ Az alábbi kép a Home Assistantban megjelenő kezelőfelületet és annak fő f
 - Több, Home Assistantba bejelentkezett eszköz közös készletet lát.
 - Opcionális, kizárólag kézzel indítható Gemini AI receptajánló az összes fagyasztó aktív készlete alapján.
 - Szigorú szerveroldali ellenőrzés: hiányzó hozzávaló vagy elégtelen mennyiség esetén a recept nem jelenik meg.
+- A receptkártyákon megjelennek a becsült energiaértékek adagonként és a teljes receptre, valamint a fehérje, szénhidrát, zsír és rost adagonként.
+- Átmeneti Gemini-túlterhelés vagy hálózati hiba esetén a rendszer legfeljebb két automatikus újrapróbálkozást végez. Nincs kalóriacél, étkezési napló vagy személyes táplálkozási profil.
 - Nincs külső adatbázis, felhőtárhely, segédentitás vagy `configuration.yaml`-módosítás; Gemini API-kulcs csak az opcionális receptfunkcióhoz szükséges.
 
 ### Adattárolás és biztonság
@@ -126,6 +130,12 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
+
+## Version 1.4.0
+
+- Added estimated nutrition values to each recipe card: kcal per serving and complete recipe, plus protein, carbohydrates, fat, and fiber per serving.
+- Added up to two automatic retries for temporary Gemini overload and network failures.
+- No calorie targets, meal logging, personal nutrition profiles, or consumed-serving tracking.
 
 ## Version 1.3.0
 
