@@ -9,5 +9,16 @@
     "abort": {
       "already_configured": "Freezer Inventory Manager is already configured."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gemini AI recipe recommendations",
+        "description": "Enter a Gemini API key created in Google AI Studio. The key is used only by the Home Assistant backend. Recipe generation starts only when you manually press the button in the Freezer Inventory Manager panel.",
+        "data": {
+          "gemini_api_key": "Gemini API key"
+        }
+      }
+    }
   }
 }
