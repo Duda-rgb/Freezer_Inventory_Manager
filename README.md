@@ -7,8 +7,8 @@ A small, self-contained freezer inventory manager for Home Assistant. The interf
 ## Features
 
 - Add, edit, and delete products.
-- Assign products to one of two freezer locations and filter the inventory by freezer.
-- Existing inventory is automatically assigned to freezer 1 during migration; product and movement records are retained.
+- Create freezer locations with your own names and filter the inventory by freezer.
+- Existing inventory is preserved during migration. Legacy default locations are hidden and their products are assigned to the first user-named freezer.
 - Track quantity, unit, storage date, best-before date, and category.
 - Record partial or full withdrawals; the server rejects quantities larger than the current stock.
 - Search and filter the inventory.
@@ -30,7 +30,7 @@ Requirements: Home Assistant 2026.11 or newer (the built-in Marketplace is avail
 
 1. In Home Assistant, open **Settings → Marketplace**.
 2. Select **Add from link**.
-3. Enter `https://github.com/Duda-rgb/Freezer_Inventory_Manager-1.0.0` and select **Add**.
+3. Enter `https://github.com/Duda-rgb/Freezer_Inventory_Manager` and select **Add**.
 4. Open the repository entry in Marketplace and install the integration.
 5. Open **Settings → Devices & services → Add integration**.
 6. Search for **Freezer Inventory Manager** and complete the one-step setup.
@@ -65,8 +65,8 @@ A Freezer Inventory Manager egy egyszerű, saját Home Assistant-példányon fut
 ### Funkciók
 
 - Termékek felvétele, szerkesztése és törlése.
-- Termékek hozzárendelése két fagyasztóhoz és a készlet szűrése fagyasztónként.
-- A korábbi készlet az 1. fagyasztóhoz kerül át, a meglévő termék- és naplóadatok megőrzésével.
+- Saját nevű fagyasztók létrehozása, termékek hozzárendelése és készletszűrés fagyasztónként.
+- A korábbi készletadatok megmaradnak; a régi alapértelmezett fagyasztók rejtve maradnak, termékeik az első saját nevű fagyasztóhoz kerülnek.
 - Mennyiség, mértékegység, betárolási dátum, minőségmegőrzési dátum és kategória nyilvántartása.
 - Részleges vagy teljes kivétel rögzítése; a szerver nem enged a készletnél nagyobb mennyiséget kivenni.
 - Keresés és kategóriaszűrés.
@@ -88,7 +88,7 @@ Feltétel: Home Assistant 2026.11 vagy újabb, ha a beépített Marketplace-et h
 
 1. Home Assistant: **Beállítások → Marketplace**.
 2. Válaszd az **Add from link** lehetőséget.
-3. Add meg ezt a címet: `https://github.com/Duda-rgb/Freezer_Inventory_Manager-1.0.0`.
+3. Add meg ezt a címet: `https://github.com/Duda-rgb/Freezer_Inventory_Manager`.
 4. Telepítsd az integrációt a Marketplace felületén.
 5. Menj a **Beállítások → Eszközök és szolgáltatások → Integráció hozzáadása** menübe.
 6. Keresd meg a **Freezer Inventory Manager** integrációt, és fejezd be az egyszeri beállítást.
@@ -110,6 +110,11 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
+
+## Version 1.2.2
+
+- Removed automatic default freezer locations. Users create and name their own freezers with the plus button.
+- Preserved legacy inventory and automatically reassigned it to the first user-created freezer.
 
 ## Version 1.2.1
 
