@@ -331,7 +331,8 @@
         this.freezerFilter = "";
       });
       this.syncFreezerOptions(true);
-      this.captureForm();
+      this.form = {...(this.form || {}), freezer_id: this.selectedFreezerId};
+      this.persistFormDraft();
     }
     async save(e) {
       e.preventDefault(); const f=new FormData(e.target);
