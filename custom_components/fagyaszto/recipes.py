@@ -8,7 +8,7 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Any
 
-from aiohttp import ClientError, ClientTimeout, web
+from aiohttp import ClientError, ClientTimeout, ContentTypeError, web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -309,7 +309,6 @@ class FagyasztoRecipesView(HomeAssistantView):
             },
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {
-                "temperature": 0.2,
                 "maxOutputTokens": _MAX_OUTPUT_TOKENS,
                 "responseMimeType": "application/json",
                 "responseJsonSchema": _recipe_schema(),
@@ -329,15 +328,28 @@ class FagyasztoRecipesView(HomeAssistantView):
                 except (ValueError, ContentTypeError):
                     result = {}
                 if response.status >= 400:
+                    provider_error = result.get("error", {}) if isinstance(result, dict) else {}
+                    provider_message = (
+                        provider_error.get("message", "")
+                        if isinstance(provider_error, dict)
+                        else ""
+                    )
                     if response.status in {401, 403}:
                         message = "A Gemini API-kulcs érvénytelen vagy nincs jogosultsága a Gemini API használatához."
                     elif response.status == 429:
-                        message = "A Gemini API használati korlátja elérte a limitet. Próbáld meg később."
+                        message = "A Gemini API használati korlátja vagy kvótája elfogyott. Ellenőrizd a Google AI Studio projekt kvótáját."
                     elif response.status in {500, 502, 503, 504}:
-                        message = "A Gemini szolgáltatás átmenetileg nem elérhető. Próbáld meg később."
+                        message = "A Google Gemini szolgáltatás átmenetileg hibát adott."
+                    elif response.status == 400:
+                        message = "A Google Gemini elutasította a kérést (HTTP 400)."
                     else:
-                        message = "A Gemini API hibás kérést utasított el. Ellenőrizd az API-kulcsot és a Google AI Studio projektet."
-                    return web.json_response({"error": message, "provider_status": response.status}, status=502)
+                        message = f"A Google Gemini API hibát adott (HTTP {response.status})."
+                    if provider_message:
+                        message += " Részletek: " + provider_message[:500]
+                    return web.json_response(
+                        {"error": message, "provider_status": response.status},
+                        status=502,
+                    )
         except (TimeoutError, ClientError):
             return web.json_response(
                 {"error": "Nem sikerült időben elérni a Gemini szolgáltatást. Ellenőrizd az internetkapcsolatot, majd próbáld újra."},
