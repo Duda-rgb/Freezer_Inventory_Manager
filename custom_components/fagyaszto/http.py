@@ -64,7 +64,7 @@ def _validate_item(payload: Any, *, allow_zero: bool = False, keep_id: bool = Fa
     item_id = payload.get("id") if keep_id else str(uuid.uuid4())
     if not isinstance(item_id, str) or not _ID_RE.fullmatch(item_id):
         raise InputError("A termékazonosító hibás.")
-    freezer_id = payload.get("freezer_id", DEFAULT_FREEZERS[0]["id"])
+    freezer_id = payload.get("freezer_id")
     if not isinstance(freezer_id, str) or (freezer_ids is not None and freezer_id not in freezer_ids):
         raise InputError("Válassz egy létező fagyasztót.")
     return {
@@ -253,7 +253,13 @@ class FagyasztoFreezersView(BaseFagyasztoView):
         freezer = {"id": "freezer-" + str(uuid.uuid4()), "name": name}
 
         def mutate(data: dict) -> None:
-            data.setdefault("freezers", list(DEFAULT_FREEZERS))
+            data.setdefault("freezers", [])
+            if not any(not f.get("legacy") for f in data["freezers"]):
+                legacy_ids = {f["id"] for f in data["freezers"] if f.get("legacy") or f["id"] in {"freezer-1", "freezer-2"}}
+                for item in data["items"]:
+                    if item.get("freezer_id") in legacy_ids:
+                        item["freezer_id"] = freezer["id"]
+                data["freezers"] = [f for f in data["freezers"] if f["id"] not in legacy_ids]
             if len(data["freezers"]) >= 20:
                 raise InputError("Legfeljebb 20 fagyasztó vehető fel.")
             if any(f["name"].casefold() == name.casefold() for f in data["freezers"]):
@@ -334,13 +340,13 @@ class FagyasztoImportView(BaseFagyasztoView):
             if not isinstance(raw_log, list) or len(raw_log) > 5000:
                 raise InputError("A napló hibás vagy túl nagy (legfeljebb 5000 esemény lehet).")
             raw_freezers = payload.get("freezers", DEFAULT_FREEZERS)
-            if not isinstance(raw_freezers, list) or not raw_freezers:
+            if not isinstance(raw_freezers, list):
                 raise InputError("A mentés fagyasztólistája hibás.")
             freezers = []
             for freezer in raw_freezers:
                 if not isinstance(freezer, dict) or not isinstance(freezer.get("id"), str) or not isinstance(freezer.get("name"), str) or not freezer["name"].strip():
                     raise InputError("A mentés fagyasztólistája hibás.")
-                freezers.append({"id": freezer["id"], "name": freezer["name"][:40]})
+                freezers.append({"id": freezer["id"], "name": freezer["name"][:40], **({"legacy": True} if freezer.get("legacy") is True else {})})
             freezer_ids = {f["id"] for f in freezers}
             items = [_validate_item(item, allow_zero=True, keep_id=True, freezer_ids=freezer_ids) for item in raw_items]
             ids = [item["id"] for item in items]
