@@ -1,3 +1,8 @@
+## 1.2.3 — 2026-12-27
+
+- Added a custom freezer inventory hero illustration to the Home Assistant panel.
+- Changed the sidebar icon to `mdi:fridge-outline`.
+
 ## 1.2.2 — 2026-12-27
 
 - Removed the two automatically created default freezer locations; users now create their own named locations.
