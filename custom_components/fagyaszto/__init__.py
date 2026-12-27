@@ -37,14 +37,21 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     if domain_data.get("views_registered"):
         return True
 
-    panel_file = Path(__file__).parent / "www" / "fagyaszto-panel.js"
+    www_dir = Path(__file__).parent / "www"
+    panel_file = www_dir / "fagyaszto-panel.js"
+    hero_file = www_dir / "freezer-inventory-hero.svg"
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(
                 "/fagyaszto/fagyaszto-panel.js",
                 str(panel_file),
                 cache_headers=False,
-            )
+            ),
+            StaticPathConfig(
+                "/fagyaszto/freezer-inventory-hero.svg",
+                str(hero_file),
+                cache_headers=False,
+            ),
         ]
     )
 
