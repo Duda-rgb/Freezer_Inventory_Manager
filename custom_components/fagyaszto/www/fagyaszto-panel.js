@@ -45,6 +45,16 @@
       this.hass = null;
       this.editing = null;
       this.busy = false;
+      // Keep an unfinished form draft across Home Assistant panel remounts
+      // and browser WebView reloads. The draft stays on this device only.
+      try {
+        const draft = JSON.parse(localStorage.getItem("fagyaszto_inventory_form_draft_v1") || "null");
+        if (draft && typeof draft === "object" && draft.form && typeof draft.form === "object") {
+          this.form = draft.form;
+          this.editing = typeof draft.editing === "string" ? draft.editing : null;
+          this.selectedFreezerId = typeof draft.selectedFreezerId === "string" ? draft.selectedFreezerId : "";
+        }
+      } catch (_) { /* Ignore unavailable or malformed local draft storage. */ }
     }
     set hass(value) {
       this._hass = value;
@@ -160,13 +170,28 @@
       }
     }
     captureForm(event) {
-      const field = event?.target;
-      if (!field?.name) return;
-      const value = field.type === "number" && field.value !== ""
-        ? Number(field.value)
-        : field.value;
-      this.form = {...(this.form || {}), [field.name]: value};
-      if (field.name === "freezer_id" && value) this.selectedFreezerId = value;
+      const form = this.shadowRoot.querySelector("#form");
+      if (!form) return;
+      // Read the complete form on every edit, not just the event target.
+      // This also captures fields whose mobile change event has not fired yet.
+      const values = {};
+      for (const field of Array.from(form.elements)) {
+        if (!field.name || field.type === "submit" || field.type === "button") continue;
+        values[field.name] = field.value;
+      }
+      this.form = values;
+      if (values.freezer_id) this.selectedFreezerId = values.freezer_id;
+      try {
+        localStorage.setItem("fagyaszto_inventory_form_draft_v1", JSON.stringify({
+          form: this.form,
+          editing: this.editing,
+          selectedFreezerId: this.selectedFreezerId
+        }));
+      } catch (_) { /* The form remains usable if browser storage is unavailable. */ }
+    }
+    clearFormDraft() {
+      try { localStorage.removeItem("fagyaszto_inventory_form_draft_v1"); }
+      catch (_) { /* Ignore unavailable browser storage. */ }
     }
     render() {
       const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -202,7 +227,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.8" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.2.9" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -236,14 +261,15 @@
       $("#form").addEventListener("input", e => this.captureForm(e));
       $("#form").addEventListener("change", e => this.captureForm(e));
       $("#form").addEventListener("submit", e => this.save(e));
-      $("#form").addEventListener("focusout", e => {
-        if (!e.relatedTarget || !$("#form").contains(e.relatedTarget)) {
-          queueMicrotask(() => {
-            if (this.pendingViewUpdate) this.updateView();
-          });
-        }
+      // Do not trigger any view update on blur/focus changes. Some mobile
+      // WebViews report relatedTarget as null while moving between controls,
+      // which previously caused a deferred update at the wrong time.
+      $("#cancel")?.addEventListener("click", () => {
+        this.editing = null;
+        this.form = null;
+        this.clearFormDraft();
+        this.render();
       });
-      $("#cancel")?.addEventListener("click", () => {this.editing=null;this.form=null;this.render();});
       $("#freezerFilter").addEventListener("change", e => {this.freezerFilter=e.target.value;this.renderList();});
       this.shadowRoot.querySelector('[name="freezer_id"]')?.addEventListener("change", e => {this.selectedFreezerId=e.target.value;this.captureForm();});
       $("#addFreezer").addEventListener("click", () => this.addFreezer());
@@ -285,9 +311,15 @@
     async save(e) {
       e.preventDefault(); const f=new FormData(e.target);
       const data={name:f.get("name").trim(),qty:Number(f.get("qty")),unit:f.get("unit"),category:f.get("category"),freezer_id:f.get("freezer_id"),stored:f.get("stored"),bestBefore:f.get("bestBefore")};
-      await this.run(async()=>{if(this.editing)await this.api("PATCH","/items/"+encodeURIComponent(this.editing),data);else await this.api("POST","/items",data);this.editing=null;this.form=null;});
-      // Submission is an explicit user action; reset the form only after save completes.
-      this.render();
+      await this.run(async()=>{
+        if(this.editing) await this.api("PATCH","/items/"+encodeURIComponent(this.editing),data);
+        else await this.api("POST","/items",data);
+        this.editing = null;
+        this.form = null;
+        this.clearFormDraft();
+      });
+      // Submission is an explicit user action; reset only after a successful save.
+      if (!this.error) this.render();
     }
     edit(id) {
       const x=this.items.find(i=>i.id===id); if(!x)return;
