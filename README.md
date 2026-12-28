@@ -10,6 +10,10 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 ![Freezer Inventory Manager – Home Assistant interface preview](docs/freezer-inventory-preview.svg)
 
+## Releases
+
+Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
+
 ## Features
 
 - Add, edit, and delete products.
