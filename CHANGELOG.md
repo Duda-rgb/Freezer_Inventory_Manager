@@ -1,3 +1,8 @@
+## 1.6.6
+- Új „Halak” kategória került a termékfelvételi és -szerkesztési űrlapra.
+- A „Halak” kategória szerveroldali ellenőrzése is engedélyezett, így a kategória mentése, szűrése és a meglévő adatokkal való együttműködése működik.
+- A korábbi kategóriák és készletadatok változatlanul megmaradnak.
+
 ## 1.6.5
 - Javítva a többfelhasználós szinkronizáció: a megnyitott Home Assistant-panelek 5 másodpercenként automatikusan lekérik a közös készlet- és szekcióadatokat.
 - A másik felhasználó által létrehozott fagyasztók és szekciók automatikusan megjelennek a többi bejelentkezett felhasználó felületén.
