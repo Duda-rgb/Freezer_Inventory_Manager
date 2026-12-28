@@ -97,7 +97,7 @@ Example:
 
 ## Development checks
 
-The repository runs Home Assistant `hassfest`, Marketplace validation, unit tests, and version-consistency checks on pushes and pull requests. The release version is recorded in the root `VERSION` file and must match the integration manifest, Python panel version, and frontend asset cache version. The integration also uses a versioned static asset URL to avoid stale browser caches after updates.
+The repository runs Home Assistant `hassfest`, Marketplace validation, unit tests, version-consistency checks, and a frontend JavaScript syntax check on pushes and pull requests. Regression tests cover safe freezer and section deletion without inventory loss. The release version is recorded in the root `VERSION` file and must match the integration manifest, Python panel version, and frontend asset cache version. The integration also uses a versioned static asset URL to avoid stale browser caches after updates.
 
 ---
 
