@@ -1,3 +1,9 @@
+## 1.6.3
+- A termékűrlapon a „Fiók” és „Tárolóhely” helyett a „Szekciók” megnevezés jelenik meg.
+- Az új szekciók szabadon elnevezhetők, például polc, rekesz vagy fiók; a kiválasztás továbbra is fagyasztónként külön történik.
+- A készletlistában a kiválasztott szekció neve jelenik meg.
+- A korábbi adatok és hozzárendelések változatlanul megmaradnak; a belső adattárolási mezők kompatibilitási okból nem változnak.
+
 ## 1.6.2
 - A „Fiók” megnevezés helyett általános „Tárolóhely” szerepel; így polcok, rekeszek és fiókok egyaránt felvehetők.
 - Új tárolóhely neve közvetlenül a termék űrlapjáról adható meg, például „1. polc” vagy „Felső fiók”.
