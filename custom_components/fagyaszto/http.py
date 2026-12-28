@@ -280,14 +280,18 @@ class FagyasztoFreezersView(BaseFagyasztoView):
 
 
 class FagyasztoDrawersView(BaseFagyasztoView):
-    """List and create drawers belonging to one freezer."""
+    """List and create sections belonging to one freezer."""
+
     url = f"{API_BASE}/freezers/{{freezer_id}}/drawers"
     name = "api:fagyaszto:drawers"
+
     async def get(self, request: web.Request, freezer_id: str) -> web.Response:
         snapshot = await self.store.async_snapshot()
         freezer = next((f for f in snapshot.get("freezers", []) if f["id"] == freezer_id), None)
-        if freezer is None: return _json_error("A fagyasztó nem található.", 404)
+        if freezer is None:
+            return _json_error("A fagyasztó nem található.", 404)
         return web.json_response({"drawers": freezer.get("drawers", [])})
+
     async def post(self, request: web.Request, freezer_id: str) -> web.Response:
         try:
             payload = await self._body(request)
@@ -295,25 +299,95 @@ class FagyasztoDrawersView(BaseFagyasztoView):
             if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40:
                 raise InputError("A szekció neve kötelező, legfeljebb 40 karakter lehet.")
             name = name.strip()
-        except InputError as err: return _json_error(str(err))
+        except InputError as err:
+            return _json_error(str(err))
         drawer = {"id": "drawer-" + str(uuid.uuid4()), "name": name}
+
         def mutate(data: dict) -> None:
             freezer = next((f for f in data.get("freezers", []) if f["id"] == freezer_id), None)
-            if freezer is None: raise KeyError(freezer_id)
+            if freezer is None:
+                raise KeyError("freezer")
             freezer.setdefault("drawers", [])
-            if len(freezer["drawers"]) >= 50: raise InputError("Egy fagyasztóhoz legfeljebb 50 szekció vehető fel.")
+            if len(freezer["drawers"]) >= 50:
+                raise InputError("Egy fagyasztóhoz legfeljebb 50 szekció vehető fel.")
             if any(d["name"].casefold() == name.casefold() for d in freezer["drawers"]):
                 raise InputError("Ebben a fagyasztóban már létezik ilyen nevű szekció.")
             freezer["drawers"].append(drawer)
-        try: result = await self.store.async_mutate(mutate)
-        except InputError as err: return _json_error(str(err), 409)
-        except KeyError: return _json_error("A fagyasztó nem található.", 404)
+
+        try:
+            result = await self.store.async_mutate(mutate)
+        except InputError as err:
+            return _json_error(str(err), 409)
+        except KeyError:
+            return _json_error("A fagyasztó nem található.", 404)
         updated = next(f for f in result["freezers"] if f["id"] == freezer_id)
         return web.json_response({"drawer": drawer, "drawers": updated["drawers"]}, status=201)
 
 
+class FagyasztoDrawerView(BaseFagyasztoView):
+    """Rename or delete a section without deleting inventory items."""
+
+    url = f"{API_BASE}/freezers/{{freezer_id}}/drawers/{{drawer_id}}"
+    name = "api:fagyaszto:drawer"
+
+    async def patch(self, request: web.Request, freezer_id: str, drawer_id: str) -> web.Response:
+        try:
+            payload = await self._body(request)
+            name = payload.get("name")
+            if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40:
+                raise InputError("A szekció neve kötelező, legfeljebb 40 karakter lehet.")
+            name = name.strip()
+        except InputError as err:
+            return _json_error(str(err))
+
+        def mutate(data: dict) -> None:
+            freezer = next((f for f in data.get("freezers", []) if f["id"] == freezer_id), None)
+            if freezer is None:
+                raise KeyError("freezer")
+            drawers = freezer.setdefault("drawers", [])
+            if any(d["id"] != drawer_id and d["name"].casefold() == name.casefold() for d in drawers):
+                raise InputError("Ebben a fagyasztóban már létezik ilyen nevű szekció.")
+            drawer = next((d for d in drawers if d["id"] == drawer_id), None)
+            if drawer is None:
+                raise KeyError("drawer")
+            drawer["name"] = name
+
+        try:
+            result = await self.store.async_mutate(mutate)
+        except InputError as err:
+            return _json_error(str(err), 409)
+        except KeyError as err:
+            return _json_error("A fagyasztó nem található." if err.args[0] == "freezer" else "A szekció nem található.", 404)
+        freezer = next(f for f in result["freezers"] if f["id"] == freezer_id)
+        return web.json_response({"drawers": freezer.get("drawers", [])})
+
+    async def delete(self, request: web.Request, freezer_id: str, drawer_id: str) -> web.Response:
+        moved_count = 0
+
+        def mutate(data: dict) -> None:
+            nonlocal moved_count
+            freezer = next((f for f in data.get("freezers", []) if f["id"] == freezer_id), None)
+            if freezer is None:
+                raise KeyError("freezer")
+            drawers = freezer.setdefault("drawers", [])
+            if not any(d["id"] == drawer_id for d in drawers):
+                raise KeyError("drawer")
+            for item in data["items"]:
+                if item.get("freezer_id") == freezer_id and item.get("drawer_id") == drawer_id:
+                    item["drawer_id"] = ""
+                    moved_count += 1
+            freezer["drawers"] = [d for d in drawers if d["id"] != drawer_id]
+
+        try:
+            result = await self.store.async_mutate(mutate)
+        except KeyError as err:
+            return _json_error("A fagyasztó nem található." if err.args[0] == "freezer" else "A szekció nem található.", 404)
+        freezer = next(f for f in result["freezers"] if f["id"] == freezer_id)
+        return web.json_response({"drawers": freezer.get("drawers", []), "unassigned_items": moved_count})
+
+
 class FagyasztoFreezerView(BaseFagyasztoView):
-    """Rename or delete a freezer location."""
+    """Rename or safely delete a freezer location."""
 
     url = f"{API_BASE}/freezers/{{freezer_id}}"
     name = "api:fagyaszto:freezer"
@@ -346,15 +420,38 @@ class FagyasztoFreezerView(BaseFagyasztoView):
         return web.json_response({"freezers": result["freezers"]})
 
     async def delete(self, request: web.Request, freezer_id: str) -> web.Response:
+        try:
+            payload = await self._body(request)
+            target_freezer_id = payload.get("target_freezer_id", "")
+            if not isinstance(target_freezer_id, str):
+                raise InputError("A célfagyasztó azonosítója hibás.")
+        except InputError as err:
+            return _json_error(str(err))
+
+        moved_count = 0
+
         def mutate(data: dict) -> None:
-            if len(data["freezers"]) <= 1:
+            nonlocal moved_count
+            freezers = data.get("freezers", [])
+            if len(freezers) <= 1:
                 raise InputError("Legalább egy fagyasztónak maradnia kell.")
-            if any(item.get("freezer_id") == freezer_id for item in data["items"]):
-                raise InputError("A fagyasztó nem törölhető, mert termékek tartoznak hozzá.")
-            before = len(data["freezers"])
-            data["freezers"] = [f for f in data["freezers"] if f["id"] != freezer_id]
-            if len(data["freezers"]) == before:
+            source = next((f for f in freezers if f["id"] == freezer_id), None)
+            if source is None:
                 raise KeyError(freezer_id)
+            target = None
+            if target_freezer_id:
+                target = next((f for f in freezers if f["id"] == target_freezer_id and f["id"] != freezer_id and not f.get("legacy")), None)
+                if target is None:
+                    raise InputError("Válassz egy másik, létező fagyasztót a termékek áthelyezéséhez.")
+            assigned = [item for item in data["items"] if item.get("freezer_id") == freezer_id]
+            if assigned and target is None:
+                raise InputError("A fagyasztóban még termékek vannak. A törléshez válassz célfagyasztót.")
+            if assigned:
+                for item in assigned:
+                    item["freezer_id"] = target["id"]
+                    item["drawer_id"] = ""
+                    moved_count += 1
+            data["freezers"] = [f for f in freezers if f["id"] != freezer_id]
 
         try:
             result = await self.store.async_mutate(mutate)
@@ -362,7 +459,7 @@ class FagyasztoFreezerView(BaseFagyasztoView):
             return _json_error(str(err), 409)
         except KeyError:
             return _json_error("A fagyasztó nem található.", 404)
-        return web.json_response({"freezers": result["freezers"]})
+        return web.json_response({"freezers": result["freezers"], "moved_items": moved_count})
 
 
 class FagyasztoImportView(BaseFagyasztoView):
