@@ -90,46 +90,9 @@ Example:
 - Open panels used by multiple signed-in Home Assistant users automatically refresh shared inventory and section data every five seconds.
 - Background refresh does not overwrite an active product form or its selectors.
 
-## 1.6.5
-- Open panels used by multiple signed-in Home Assistant users automatically refresh shared inventory and section data every five seconds.
-- Background refresh does not overwrite an active product form or its selectors.
-
 ## 1.6.4
-- The product form field label is exactly “Sections”. This corrects the previous singular label.
+- The product form field label is exactly “Sections”.
 - Existing section names, product assignments, and inventory data are preserved.
-
-## 1.6.5
-- A több bejelentkezett Home Assistant-felhasználó által megnyitott panelek öt másodpercenként automatikusan frissítik a közös készlet- és szekcióadatokat.
-- A háttérfrissítés nem írja felül az éppen használt termékűrlapot vagy annak legördülőit.
-
-## 1.6.5
-- A több bejelentkezett Home Assistant-felhasználó által megnyitott panelek öt másodpercenként automatikusan frissítik a közös készlet- és szekcióadatokat.
-- A háttérfrissítés nem írja felül az éppen használt termékűrlapot vagy annak legördülőit.
-
-## 1.6.4
-- A termékűrlap mezőfelirata pontosan „Szekciók”; a korábbi egyes számú megnevezés javítva.
-- A meglévő szekciónevek, termék-hozzárendelések és készletadatok változatlanul megmaradnak.
-
-## 1.6.3
-- The product form uses the label “Sections” instead of “Drawer” or “Storage place”.
-- Sections can be named freely, for example shelf, compartment, or drawer.
-- Existing inventory data and assignments are preserved; internal storage fields remain unchanged.
-
-## 1.6.3
-- A termékűrlapon a „Fiók” és „Tárolóhely” helyett a „Szekciók” megnevezés jelenik meg.
-- A szekciók szabadon elnevezhetők, például polc, rekesz vagy fiók.
-- A korábbi készletadatok és hozzárendelések változatlanul megmaradnak.
-
-## 1.6.2
-
-### Added
-- Products can be assigned to named storage places, including shelves and drawers.
-
-### Changed
-- The inventory list displays the freezer and storage place on a separate line.
-
-### Compatibility
-- Existing product assignments and inventory quantities are preserved.
 ```
 
 ## Development checks
