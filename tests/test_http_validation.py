@@ -68,3 +68,18 @@ def test_valid_log_event_is_normalized():
 def test_invalid_log_event_is_rejected(event):
     with pytest.raises(InputError):
         _validate_log_event(event)
+
+
+
+def test_drawer_id_is_preserved_and_validated():
+    item = valid_item(drawer_id="drawer-test")
+    result = _validate_item(item, keep_id=True, drawer_ids={"drawer-test"})
+    assert result["drawer_id"] == "drawer-test"
+
+    with pytest.raises(InputError, match="nem ehhez a fagyasztóhoz"):
+        _validate_item(item, keep_id=True, drawer_ids={"another-drawer"})
+
+
+def test_missing_drawer_remains_backward_compatible():
+    result = _validate_item(valid_item(), keep_id=True, drawer_ids=set())
+    assert result["drawer_id"] == ""
