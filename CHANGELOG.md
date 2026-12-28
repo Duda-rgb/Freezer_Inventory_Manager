@@ -1,3 +1,9 @@
+## 1.6.5
+- Javítva a többfelhasználós szinkronizáció: a megnyitott Home Assistant-panelek 5 másodpercenként automatikusan lekérik a közös készlet- és szekcióadatokat.
+- A másik felhasználó által létrehozott fagyasztók és szekciók automatikusan megjelennek a többi bejelentkezett felhasználó felületén.
+- A háttérfrissítés nem fut rejtett böngészőfülön, és nem írja felül az éppen használt termékűrlap mezőit vagy legördülőit.
+- A szinkronizáció a Home Assistant közös helyi tárolóját használja; meglévő készletadat nem kerül törlésre vagy átalakításra.
+
 ## 1.6.4
 - Javítva a termékfelvételi űrlap megnevezése: a mező felirata mostantól pontosan „Szekciók”.
 - A korábbi „Fiók” vagy „Szekció” felirat helyett minden újonnan betöltött felületen a „Szekciók” jelenik meg.
