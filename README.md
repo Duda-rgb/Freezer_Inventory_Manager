@@ -14,7 +14,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.6.3.** Products can be assigned to a named section (for example, a shelf, compartment, or drawer); the inventory list shows the freezer and section. See the [1.6.1 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.2) for the complete change list.
+**Latest release: 1.6.4.** Products can be assigned to a named section (for example, a shelf, compartment, or drawer); the inventory list shows the freezer and section. See the [1.6.4 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.4) for the complete change list.
 
 ## Features
 
@@ -86,6 +86,14 @@ Write each entry in plain language: explain what changed, where the user will no
 Example:
 
 ```markdown
+## 1.6.4
+- The product form field label is exactly “Sections”. This corrects the previous singular label.
+- Existing section names, product assignments, and inventory data are preserved.
+
+## 1.6.4
+- A termékűrlap mezőfelirata pontosan „Szekciók”; a korábbi egyes számú megnevezés javítva.
+- A meglévő szekciónevek, termék-hozzárendelések és készletadatok változatlanul megmaradnak.
+
 ## 1.6.3
 - The product form uses the label “Sections” instead of “Drawer” or “Storage place”.
 - Sections can be named freely, for example shelf, compartment, or drawer.
@@ -153,9 +161,9 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.6.3
+### Legfrissebb kiadás: 1.6.4
 
-A termékekhez szabadon elnevezhető szekció rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a szekciót. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.3-as kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.3).
+A termékekhez szabadon elnevezhető szekció rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a szekciót. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.4-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.4).
 
 ### Funkciók
 
