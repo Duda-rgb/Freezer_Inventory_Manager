@@ -14,7 +14,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.6.1 (2026-12-28).** The inventory list now shows each item's freezer and drawer in a dedicated, clearly visible storage-location line. See the [1.6.1 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.1) for the complete change list.
+**Latest release: 1.6.2.** Products can be assigned to any named storage place, such as a shelf, compartment, or drawer; the inventory list shows the freezer and storage place. See the [1.6.1 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.1) for the complete change list.
 
 ## Features
 
@@ -143,7 +143,7 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.6.2 (2026-12-28)
+### Legfrissebb kiadás: 1.6.2
 
 A termékekhez szabadon elnevezhető tárolóhely rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a tárolóhelyet. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.2-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.2).
 
