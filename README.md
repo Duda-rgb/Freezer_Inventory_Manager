@@ -14,13 +14,13 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.6.6.** Added a dedicated “Halak” (Fish) category, supported by both the product form and server-side validation. See the [1.6.6 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.6) for the complete change list.
+**Latest release: 1.6.7.** Added safe rename and deletion controls for freezers and sections. Deleting a section keeps its products and clears only their section assignment; deleting a freezer moves its products to a freezer selected by the user. See the [1.6.7 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.7) for the complete change list.
 
 ## Features
 
 - Add, edit, and delete products.
-- Create freezer locations with your own names and filter the inventory by freezer.
-- Each inventory item displays its freezer and section names; sections can be named freely (for example, shelf, compartment, or drawer).
+- Create, rename, and delete freezer locations with your own names; when deleting a non-empty freezer, move its products to another selected freezer without losing stock.
+- Each inventory item displays its freezer and section names; sections can be named freely, renamed, and deleted. Deleting a section keeps its products and removes only the section assignment.
 - Existing inventory is preserved during migration. Legacy default locations are hidden and their products are assigned to the first user-named freezer.
 - Track quantity, unit, storage date, best-before date, and category.
 - Record partial or full withdrawals; the server rejects quantities larger than the current stock.
@@ -140,12 +140,13 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.6.6
+### Legfrissebb kiadás: 1.6.7
 
-A termékekhez szabadon elnevezhető szekció rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a szekciót. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [legfrissebb 1.6.6-os kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.6).
+A fagyasztók és a szekciók átnevezhetők és törölhetők. A szekció törlésekor a termékek a fagyasztóban maradnak, csak a szekció-hozzárendelésük szűnik meg. Nem üres fagyasztó törlésekor a felhasználó választ célfagyasztót; a termékek oda kerülnek át, készletveszteség nélkül. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [legfrissebb 1.6.7-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.7).
 
 ### Verzióváltozások – legutóbbi kiadások
 
+- **1.6.7:** A fagyasztók és szekciók átnevezhetők és törölhetők; a termékek minden esetben megmaradnak, a fagyasztó törlésekor célfagyasztó választható.
 - **1.6.6:** Új „Halak” kategória a termékfelvételi és -szerkesztési űrlapon; a szerveroldali ellenőrzés is támogatja a mentést és a szűrést. A korábbi adatok megmaradnak.
 - **1.6.5:** Javult a többfelhasználós szinkronizáció: a megnyitott panelek öt másodpercenként frissítik a közös készlet- és szekcióadatokat. A háttérfrissítés nem írja felül az aktív űrlapot.
 - **1.6.4:** A termékűrlap mezőfelirata egységesen „Szekciók” lett; a meglévő szekciónevek és hozzárendelések megmaradnak.
@@ -215,6 +216,13 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
+
+## Version 1.6.7
+
+- Added **Rename** and **Delete** controls next to the freezer and section selectors in the product form.
+- Freezers can be renamed without changing their products. When deleting a non-empty freezer, the user selects a destination freezer; all products are moved there and their section assignments are cleared. No inventory item is deleted.
+- Sections can be renamed. Deleting a section keeps all assigned products in the same freezer and clears only their section assignment (“No section specified”).
+- Deletion requires confirmation, duplicate names are rejected, and the final remaining freezer cannot be deleted.
 
 ## Version 1.6.6
 
