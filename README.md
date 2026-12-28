@@ -14,7 +14,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.6.5.** Multiple signed-in Home Assistant clients automatically refresh shared inventory and section data every five seconds. See the [1.6.5 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.5) for the complete change list.
+**Latest release: 1.6.6.** Added a dedicated “Halak” (Fish) category, supported by both the product form and server-side validation. See the [1.6.6 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.6) for the complete change list.
 
 ## Features
 
@@ -140,12 +140,13 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.6.5
+### Legfrissebb kiadás: 1.6.6
 
 A termékekhez szabadon elnevezhető szekció rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a szekciót. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.4-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.4).
 
 ### Funkciók
 
+- A termékek külön „Halak” kategóriába sorolhatók.
 - A több bejelentkezett Home Assistant-felhasználó által használt panelek 5 másodpercenként automatikusan frissítik a közös készlet- és szekcióadatokat; az aktív űrlapmezőket a háttérfrissítés nem írja felül.
 - Termékek felvétele, szerkesztése és törlése.
 - Saját nevű fagyasztók létrehozása, termékek hozzárendelése és készletszűrés fagyasztónként.
