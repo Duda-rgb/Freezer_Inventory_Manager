@@ -1,3 +1,8 @@
+## 1.6.4
+- Javítva a termékfelvételi űrlap megnevezése: a mező felirata mostantól pontosan „Szekciók”.
+- A korábbi „Fiók” vagy „Szekció” felirat helyett minden újonnan betöltött felületen a „Szekciók” jelenik meg.
+- A meglévő szekciónevek, termékhozzárendelések és készletadatok változatlanul megmaradnak.
+
 ## 1.6.3
 - A termékűrlapon a „Fiók” és „Tárolóhely” helyett a „Szekciók” megnevezés jelenik meg.
 - Az új szekciók szabadon elnevezhetők, például polc, rekesz vagy fiók; a kiválasztás továbbra is fagyasztónként külön történik.
