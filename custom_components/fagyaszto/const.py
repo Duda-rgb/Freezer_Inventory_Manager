@@ -13,11 +13,12 @@ PANEL_URL_PATH = "fagyaszto"
 PANEL_NAME = "ha-panel-fagyaszto"
 PANEL_TITLE = "Freezer Inventory Manager"
 PANEL_ICON = "mdi:fridge-outline"
-PANEL_VERSION = "1.6.5"
+PANEL_VERSION = "1.6.6"
 PANEL_MODULE_URL = f"/fagyaszto/fagyaszto-panel.js?v={PANEL_VERSION}"
 API_BASE = "/api/fagyaszto"
 CATEGORIES = (
     "Húsfélék",
+    "Halak",
     "Zöldségek",
     "Gyümölcsök",
     "Pékáru",
