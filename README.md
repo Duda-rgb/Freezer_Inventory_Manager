@@ -20,7 +20,7 @@ Published versions and release notes are available on the [GitHub Releases page]
 
 - Add, edit, and delete products.
 - Create freezer locations with your own names and filter the inventory by freezer.
-- Each inventory item displays its freezer name and drawer name; items without a drawer show “Nincs megadva”.
+- Each inventory item displays its freezer and storage-place names; storage places can be named freely (for example, shelf, compartment, or drawer).
 - Existing inventory is preserved during migration. Legacy default locations are hidden and their products are assigned to the first user-named freezer.
 - Track quantity, unit, storage date, best-before date, and category.
 - Record partial or full withdrawals; the server rejects quantities larger than the current stock.
@@ -69,6 +69,35 @@ Use **Export data (JSON)** in the panel to download a portable backup. **Restore
 
 A full Home Assistant backup should also be kept. The JSON export is an additional, portable inventory backup.
 
+## What belongs in the version history?
+
+The `CHANGELOG.md` and GitHub Release notes describe changes that matter to users. Add an entry for every published version, grouped under these headings where relevant:
+
+- **Added:** new features or new choices users can access.
+- **Changed:** changes to existing behavior, screens, labels, defaults, or workflows.
+- **Fixed:** bugs that users may have encountered and what now works correctly.
+- **Removed:** features or options that are no longer available, including the reason when useful.
+- **Security and privacy:** changes to permissions, authentication, data handling, or external data sharing.
+- **Compatibility and migration:** supported Home Assistant versions, preserved data, migration behavior, and backup/restore effects.
+- **Known limitations / action required:** anything users must configure, refresh, or do manually after updating.
+
+Write each entry in plain language: explain what changed, where the user will notice it, and whether the user needs to do anything. Avoid internal commit details, vague phrases such as “minor improvements,” personal data, and secrets. Do not add a date to version headings; use the version number only.
+
+Example:
+
+```markdown
+## 1.6.2
+
+### Added
+- Products can be assigned to named storage places, including shelves and drawers.
+
+### Changed
+- The inventory list displays the freezer and storage place on a separate line.
+
+### Compatibility
+- Existing product assignments and inventory quantities are preserved.
+```
+
 ## Development checks
 
 The repository runs Home Assistant `hassfest`, Marketplace validation, unit tests, and version-consistency checks on pushes and pull requests. The release version is recorded in the root `VERSION` file and must match the integration manifest, Python panel version, and frontend asset cache version. The integration also uses a versioned static asset URL to avoid stale browser caches after updates.
@@ -85,9 +114,38 @@ Az alábbi kép a Home Assistantban megjelenő kezelőfelületet és annak fő f
 
 ![Freezer Inventory Manager – kezelőfelület előnézete](docs/freezer-inventory-preview.svg)
 
-### Legfrissebb kiadás: 1.6.1 (2026-12-28)
+### Mit kell feltüntetni a verziókövetésben?
 
-A készletlistában minden terméknél külön, jól látható sor mutatja a tárolási helyet: a fagyasztó és a fiók nevét. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.1-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.1).
+A `CHANGELOG.md` és a GitHub Release leírása a felhasználók számára fontos változásokat mutatja be. Minden kiadásnál az alábbi típusok közül kell feltüntetni azokat, amelyek az adott verzióra igazak:
+
+- **Hozzáadva:** új funkciók, új választható lehetőségek.
+- **Módosítva:** meglévő működés, felület, megnevezés, alapértelmezés vagy munkafolyamat változása.
+- **Javítva:** korábban tapasztalható hiba és annak javítása.
+- **Eltávolítva:** megszűnő funkció vagy lehetőség, szükség esetén az okával.
+- **Biztonság és adatvédelem:** jogosultság, hitelesítés, adattárolás vagy külső adattovábbítás változása.
+- **Kompatibilitás és adatmegőrzés:** támogatott Home Assistant-verziók, adatátállítás, régi adatok és mentések kezelése.
+- **Ismert korlátozás / felhasználói teendő:** ha frissítés után valamit be kell állítani, újra kell tölteni vagy kézzel el kell végezni.
+
+A bejegyzés közérthetően írja le, mi változott, hol találkozik vele a felhasználó, és szükséges-e bármilyen teendő. Kerülni kell a belső programozási részleteket, az olyan homályos megfogalmazásokat, mint a „kisebb javítások”, valamint a személyes adatokat és titkokat. A verziócímekben csak a verziószám szerepeljen, dátum ne.
+
+Példa:
+
+```markdown
+## 1.6.2
+
+### Hozzáadva
+- A termékekhez szabadon elnevezhető tárolóhely rendelhető, például polc vagy fiók.
+
+### Módosítva
+- A készletlista külön sorban mutatja a fagyasztót és a tárolóhelyet.
+
+### Kompatibilitás
+- A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
+```
+
+### Legfrissebb kiadás: 1.6.2 (2026-12-28)
+
+A termékekhez szabadon elnevezhető tárolóhely rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a tárolóhelyet. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.2-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.2).
 
 ### Funkciók
 
@@ -143,28 +201,28 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
 
-## Version 1.6.1 — 2026-12-28
+## Version 1.6.1 
 
 - The inventory list now displays the storage location in a dedicated, clearly visible line: freezer name and drawer name.
 - The Home Assistant panel is re-registered during integration setup so the updated, versioned frontend asset is loaded.
 - GitHub Releases and version tags are now published automatically from the canonical `VERSION` and `CHANGELOG.md` files.
 
-## Version 1.6.0 — 2026-12-28
+## Version 1.6.0 
 
 - Added the canonical `VERSION` file and automated version-consistency checks.
 - Added storage-location information to inventory item metadata; the dedicated visible location row was refined in 1.6.1.
 
-## Version 1.5.0 — 2026-12-28
+## Version 1.5.0 
 
 - Added per-freezer drawer lists with user-defined drawer names.
 - Products can be assigned to a drawer when created or edited; legacy items without a drawer remain supported.
 - Drawer assignments are preserved in local storage and JSON backups, with server-side freezer/drawer validation.
 
-## Version 1.4.2 — 2026-12-27
+## Version 1.4.2 
 
 - Added a close button to each generated recipe card so individual recipes can be dismissed without changing inventory.
 
-## Version 1.4.1 — 2026-12-27
+## Version 1.4.1 
 
 - Improved visibility and contrast of the estimated nutrition information on recipe cards.
 
