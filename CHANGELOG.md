@@ -1,3 +1,10 @@
+## 1.5.0 – 2026-12-28
+- Termékenként megadható a tárolási fiók; a fióklista fagyasztónként külön kezelhető.
+- Új, szabadon elnevezhető fiók közvetlenül a termékűrlapról felvehető; a kiválasztott fiók szerkesztéskor módosítható.
+- A régi vagy fiók nélküli tételek „Nincs megadva” értékkel működnek tovább.
+- A fiókadatok a Home Assistant helyi tárolójában és a JSON-mentésben is megőrződnek.
+- Frontend cache-verzió frissítve 1.5.0-ra.
+
 ## 1.4.2 – 2026-12-27
 - A generált receptek külön-külön bezárhatók a receptkártyán megjelenő „× Bezárás” gombbal.
 - A bezárás csak az adott receptet távolítja el az aktuális felületről; a fagyasztókészletet és a készletnaplót nem módosítja.
