@@ -14,6 +14,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 - Add, edit, and delete products.
 - Create freezer locations with your own names and filter the inventory by freezer.
+- Each inventory item displays its freezer name and drawer name; items without a drawer show “Nincs megadva”.
 - Existing inventory is preserved during migration. Legacy default locations are hidden and their products are assigned to the first user-named freezer.
 - Track quantity, unit, storage date, best-before date, and category.
 - Record partial or full withdrawals; the server rejects quantities larger than the current stock.
@@ -64,7 +65,7 @@ A full Home Assistant backup should also be kept. The JSON export is an addition
 
 ## Development checks
 
-The repository runs Home Assistant `hassfest` and Marketplace validation on pushes and pull requests. The integration also uses a versioned static asset URL to avoid stale browser caches after updates.
+The repository runs Home Assistant `hassfest`, Marketplace validation, unit tests, and version-consistency checks on pushes and pull requests. The release version is recorded in the root `VERSION` file and must match the integration manifest, Python panel version, and frontend asset cache version. The integration also uses a versioned static asset URL to avoid stale browser caches after updates.
 
 ---
 
@@ -82,6 +83,7 @@ Az alábbi kép a Home Assistantban megjelenő kezelőfelületet és annak fő f
 
 - Termékek felvétele, szerkesztése és törlése.
 - Saját nevű fagyasztók létrehozása, termékek hozzárendelése és készletszűrés fagyasztónként.
+- A készletlistában minden terméknél látható a fagyasztó és a fiók neve; fiók hiányában a „Nincs megadva” felirat jelenik meg.
 - A korábbi készletadatok megmaradnak; a régi alapértelmezett fagyasztók rejtve maradnak, termékeik az első saját nevű fagyasztóhoz kerülnek.
 - Mennyiség, mértékegység, betárolási dátum, minőségmegőrzési dátum és kategória nyilvántartása.
 - Részleges vagy teljes kivétel rögzítése; a szerver nem enged a készletnél nagyobb mennyiséget kivenni.
