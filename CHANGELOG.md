@@ -1,3 +1,11 @@
+## 1.6.7
+- A termékűrlapon külön „Átnevezés” és „Törlés” művelet került a fagyasztó- és szekcióválasztó mellé.
+- A fagyasztók neve közvetlenül javítható; az átnevezés nem módosítja a termékeket és a készletmennyiségeket.
+- Nem üres fagyasztó törlésekor a felhasználó célfagyasztót választ. A termékek átkerülnek a kiválasztott fagyasztóba, a szekció-hozzárendelésük törlődik; készletadat nem vész el.
+- A szekciók átnevezhetők. Szekció törlésekor a termékek az eredeti fagyasztóban maradnak, csak a szekció-hozzárendelésük szűnik meg („Nincs megadva”).
+- Minden törlés megerősítést igényel; az utolsó fagyasztó nem törölhető, az azonos nevű fagyasztó- és szekcióneveket a szerver elutasítja.
+- A szerveroldali API külön ellenőrzi a fagyasztó- és szekcióműveleteket; a készletadatok törlése egyik helykezelési műveletnek sem része.
+
 ## 1.6.6
 - Új „Halak” kategória került a termékfelvételi és -szerkesztési űrlapra.
 - A „Halak” kategória szerveroldali ellenőrzése is engedélyezett, így a kategória mentése, szűrése és a meglévő adatokkal való együttműködése működik.
