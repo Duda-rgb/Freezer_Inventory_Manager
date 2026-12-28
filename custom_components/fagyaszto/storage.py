@@ -43,7 +43,7 @@ class InventoryStore:
         for freezer in raw_freezers:
             if isinstance(freezer, dict) and isinstance(freezer.get("id"), str) and isinstance(freezer.get("name"), str) and freezer["name"].strip():
                 legacy = freezer.get("legacy") is True or freezer["id"] in {"freezer-1", "freezer-2"} or freezer["name"].strip().casefold() in {"1. fagyasztó", "2. fagyasztó"}
-                entry = {"id": freezer["id"], "name": freezer["name"][:40]}
+                entry = {"id": freezer["id"], "name": freezer["name"][:40], "drawers": [d for d in freezer.get("drawers", []) if isinstance(d, dict) and isinstance(d.get("id"), str) and isinstance(d.get("name"), str) and d["name"].strip()][:50]}
                 if legacy: entry["legacy"] = True
                 freezers.append(entry)
         known_ids = {f["id"] for f in freezers}
