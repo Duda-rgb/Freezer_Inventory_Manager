@@ -142,7 +142,23 @@ Példa:
 
 ### Legfrissebb kiadás: 1.6.6
 
-A termékekhez szabadon elnevezhető szekció rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a szekciót. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.4-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.4).
+A termékekhez szabadon elnevezhető szekció rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a szekciót. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [legfrissebb 1.6.6-os kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.6).
+
+### Verzióváltozások – legutóbbi kiadások
+
+- **1.6.6:** Új „Halak” kategória a termékfelvételi és -szerkesztési űrlapon; a szerveroldali ellenőrzés is támogatja a mentést és a szűrést. A korábbi adatok megmaradnak.
+- **1.6.5:** Javult a többfelhasználós szinkronizáció: a megnyitott panelek öt másodpercenként frissítik a közös készlet- és szekcióadatokat. A háttérfrissítés nem írja felül az aktív űrlapot.
+- **1.6.4:** A termékűrlap mezőfelirata egységesen „Szekciók” lett; a meglévő szekciónevek és hozzárendelések megmaradnak.
+- **1.6.3:** A tárolási hely megnevezése „Szekciók” lett; a szekciók fagyasztónként külön kezelhetők és szabadon elnevezhetők.
+- **1.6.2:** A „Fiók” helyett általános „Tárolóhely” megnevezés került be, így polc, rekesz vagy fiók is megadható.
+- **1.6.1:** A készletlistában külön, jól látható sorban jelenik meg a fagyasztó és a tárolási hely neve; automatizálódott a GitHub Release-ek és verziótagek közzététele.
+- **1.6.0:** Bevezetésre került a központi verziófájl és a verziókonzisztencia automatikus ellenőrzése; a termékeknél megjelenik a fagyasztó és a tárolási hely.
+- **1.5.0:** Termékenként külön tárolási hely rendelhető a fagyasztón belül; a régi, tárolási hely nélküli tételek továbbra is használhatók.
+- **1.4.0–1.4.2:** Bekerültek a receptek becsült tápértékadatai és az átmeneti Gemini-hibák automatikus újrapróbálkozásai; a receptkártyák külön bezárhatók, a tápértékblokk láthatósága javult.
+- **1.3.0–1.3.2:** Megjelent a kézzel indítható Gemini receptajánló, a szerveroldali hozzávaló- és mennyiségellenőrzés, valamint a részletesebb API-hibakezelés.
+- **1.2.1–1.2.12:** Több javítás készült az API-elérési út, a fagyasztóválasztás, az űrlapadatok megőrzése és a mobilos/tabletes billentyűzetkezelés területén.
+
+A teljes, kiadásonkénti változáslista a [CHANGELOG.md](https://github.com/Duda-rgb/Freezer_Inventory_Manager/blob/main/CHANGELOG.md) fájlban és a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) olvasható.
 
 ### Funkciók
 
@@ -150,7 +166,7 @@ A termékekhez szabadon elnevezhető szekció rendelhető, például polc, rekes
 - A több bejelentkezett Home Assistant-felhasználó által használt panelek 5 másodpercenként automatikusan frissítik a közös készlet- és szekcióadatokat; az aktív űrlapmezőket a háttérfrissítés nem írja felül.
 - Termékek felvétele, szerkesztése és törlése.
 - Saját nevű fagyasztók létrehozása, termékek hozzárendelése és készletszűrés fagyasztónként.
-- A készletlistában minden terméknél látható a fagyasztó és a fiók neve; fiók hiányában a „Nincs megadva” felirat jelenik meg.
+- A készletlistában minden terméknél látható a fagyasztó és a szekció neve; szekció hiányában a „Nincs megadva” felirat jelenik meg.
 - A korábbi készletadatok megmaradnak; a régi alapértelmezett fagyasztók rejtve maradnak, termékeik az első saját nevű fagyasztóhoz kerülnek.
 - Mennyiség, mértékegység, betárolási dátum, minőségmegőrzési dátum és kategória nyilvántartása.
 - Részleges vagy teljes kivétel rögzítése; a szerver nem enged a készletnél nagyobb mennyiséget kivenni.
@@ -199,6 +215,38 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
+
+## Version 1.6.6
+
+- Added a dedicated “Halak” (Fish) category to the product creation and editing forms.
+- Added server-side validation for the new category; saving and filtering fish products is supported.
+- Existing categories and inventory data are preserved.
+
+## Version 1.6.5
+
+- Fixed multi-user synchronization: open Home Assistant panels automatically refresh shared inventory and section data every five seconds.
+- Freezers and sections created by another signed-in user appear automatically for other users.
+- Background refresh is paused in hidden tabs and does not overwrite an active product form or its selectors.
+- Synchronization uses Home Assistant's shared local storage; existing inventory data is preserved.
+
+## Version 1.6.4
+
+- Corrected the product-form field label to exactly “Szekciók” (“Sections”).
+- Existing section names, product assignments, and inventory data are preserved.
+
+## Version 1.6.3
+
+- Renamed the product-form storage-location selector to “Szekciók” (“Sections”).
+- Sections can be named freely (for example, shelf, compartment, or drawer) and are managed separately for each freezer.
+- The selected section is displayed in the inventory list.
+- Existing data and assignments are preserved; internal storage fields remain backward-compatible.
+
+## Version 1.6.2
+
+- Replaced the generic “Fiók” (“Drawer”) label with “Tárolóhely” (“Storage location”), allowing shelves, compartments, and drawers to be named.
+- Storage locations can be created directly from the product form.
+- The inventory list displays the freezer and storage-location names.
+- Existing drawer assignments and inventory data are preserved; internal storage and API fields remain backward-compatible.
 
 ## Version 1.6.1 
 
