@@ -266,7 +266,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.6.3" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.6.4" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
