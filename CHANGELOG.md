@@ -1,3 +1,9 @@
+## 1.6.1 – 2026-12-28
+- A készletlistában a tárolási hely külön, jól látható sorban jelenik meg: fagyasztó neve és fiók neve.
+- A panel újraregisztrálja magát integrációbetöltéskor, így az új verziójú frontend modul és cache-kulcs érvényesül.
+- A GitHub Releases közzététele automatizált: a CHANGELOG frissítésekor a rendszer a VERSION alapján verziótaget és kiadást készít.
+- A verziókonzisztencia automatikus tesztje ellenőrzi a VERSION, manifest, panel és frontend cache-verzió egyezését.
+
 ## 1.6.0 – 2026-12-28
 - A készletlistában minden terméknél megjelenik a fagyasztó neve és a fiók neve; fiók nélküli terméknél a „Nincs megadva” felirat látható.
 - A meglévő fiók-hozzárendelések, termékadatok és készletmennyiségek változatlanok maradnak.
