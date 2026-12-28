@@ -14,13 +14,13 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.6.2.** Products can be assigned to any named storage place, such as a shelf, compartment, or drawer; the inventory list shows the freezer and storage place. See the [1.6.1 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.2) for the complete change list.
+**Latest release: 1.6.3.** Products can be assigned to a named section (for example, a shelf, compartment, or drawer); the inventory list shows the freezer and section. See the [1.6.1 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.2) for the complete change list.
 
 ## Features
 
 - Add, edit, and delete products.
 - Create freezer locations with your own names and filter the inventory by freezer.
-- Each inventory item displays its freezer and storage-place names; storage places can be named freely (for example, shelf, compartment, or drawer).
+- Each inventory item displays its freezer and section names; sections can be named freely (for example, shelf, compartment, or drawer).
 - Existing inventory is preserved during migration. Legacy default locations are hidden and their products are assigned to the first user-named freezer.
 - Track quantity, unit, storage date, best-before date, and category.
 - Record partial or full withdrawals; the server rejects quantities larger than the current stock.
@@ -86,6 +86,16 @@ Write each entry in plain language: explain what changed, where the user will no
 Example:
 
 ```markdown
+## 1.6.3
+- The product form uses the label “Sections” instead of “Drawer” or “Storage place”.
+- Sections can be named freely, for example shelf, compartment, or drawer.
+- Existing inventory data and assignments are preserved; internal storage fields remain unchanged.
+
+## 1.6.3
+- A termékűrlapon a „Fiók” és „Tárolóhely” helyett a „Szekciók” megnevezés jelenik meg.
+- A szekciók szabadon elnevezhetők, például polc, rekesz vagy fiók.
+- A korábbi készletadatok és hozzárendelések változatlanul megmaradnak.
+
 ## 1.6.2
 
 ### Added
@@ -143,9 +153,9 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.6.2
+### Legfrissebb kiadás: 1.6.3
 
-A termékekhez szabadon elnevezhető tárolóhely rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a tárolóhelyet. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.2-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.2).
+A termékekhez szabadon elnevezhető szekció rendelhető, például polc, rekesz vagy fiók. A készletlistában külön sor mutatja a fagyasztót és a szekciót. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.3-as kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.3).
 
 ### Funkciók
 
