@@ -1,4 +1,5 @@
 ## 1.6.7
+- A GitHub-kiadás verziótagje a ténylegesen közzétett forráskód- és dokumentációs commitra mutat.
 - A kiadási ellenőrzések kiegészültek a helykezelési adatvesztést vizsgáló regressziós tesztekkel és a frontend JavaScript szintaktikai ellenőrzésével.
 - Ha a felhasználó megszakítja a törlést, vagy a szerver elutasítja a műveletet, a meglévő fagyasztó-, szekció- és termék-hozzárendelések változatlanok maradnak.
 - A termékűrlapon külön „Átnevezés” és „Törlés” művelet került a fagyasztó- és szekcióválasztó mellé.
