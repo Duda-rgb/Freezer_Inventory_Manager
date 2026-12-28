@@ -14,6 +14,8 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
+**Latest release: 1.6.1 (2026-12-28).** The inventory list now shows each item's freezer and drawer in a dedicated, clearly visible storage-location line. See the [1.6.1 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.1) for the complete change list.
+
 ## Features
 
 - Add, edit, and delete products.
@@ -83,6 +85,10 @@ Az alábbi kép a Home Assistantban megjelenő kezelőfelületet és annak fő f
 
 ![Freezer Inventory Manager – kezelőfelület előnézete](docs/freezer-inventory-preview.svg)
 
+### Legfrissebb kiadás: 1.6.1 (2026-12-28)
+
+A készletlistában minden terméknél külön, jól látható sor mutatja a tárolási helyet: a fagyasztó és a fiók nevét. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [1.6.1-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.1).
+
 ### Funkciók
 
 - Termékek felvétele, szerkesztése és törlése.
@@ -136,6 +142,31 @@ A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható ment�
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
+
+## Version 1.6.1 — 2026-12-28
+
+- The inventory list now displays the storage location in a dedicated, clearly visible line: freezer name and drawer name.
+- The Home Assistant panel is re-registered during integration setup so the updated, versioned frontend asset is loaded.
+- GitHub Releases and version tags are now published automatically from the canonical `VERSION` and `CHANGELOG.md` files.
+
+## Version 1.6.0 — 2026-12-28
+
+- Added the canonical `VERSION` file and automated version-consistency checks.
+- Added storage-location information to inventory item metadata; the dedicated visible location row was refined in 1.6.1.
+
+## Version 1.5.0 — 2026-12-28
+
+- Added per-freezer drawer lists with user-defined drawer names.
+- Products can be assigned to a drawer when created or edited; legacy items without a drawer remain supported.
+- Drawer assignments are preserved in local storage and JSON backups, with server-side freezer/drawer validation.
+
+## Version 1.4.2 — 2026-12-27
+
+- Added a close button to each generated recipe card so individual recipes can be dismissed without changing inventory.
+
+## Version 1.4.1 — 2026-12-27
+
+- Improved visibility and contrast of the estimated nutrition information on recipe cards.
 
 ## Version 1.4.0
 
