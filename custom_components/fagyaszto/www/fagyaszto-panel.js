@@ -123,12 +123,14 @@
       this.updateView();
     }
     async run(fn) {
-      if (this.busy) return;
+      if (this.busy) return false;
       this.busy = true;
       this.updateView();
-      try { await fn(); await this.refresh(); }
+      let succeeded = false;
+      try { await fn(); await this.refresh(); succeeded = true; }
       catch (e) { this.error = errorMessage(e); this.updateView(); }
       finally { this.busy = false; this.updateView(); }
+      return succeeded;
     }
     updateView(force = false) {
       if (!this.shadowRoot.querySelector(".wrap")) return;
@@ -476,7 +478,8 @@
         ? assigned.length + " termék átkerül ide: „" + targets.find(x => x.id === targetId).name + "”. A termékek megmaradnak, a szekció-hozzárendelések törlődnek."
         : "A fagyasztó üres, termék nem fog elveszni.";
       if (!confirm("Biztosan törlöd a(z) „" + freezer.name + "” fagyasztót?\n\n" + consequence)) return;
-      await this.run(() => this.api("DELETE", "/freezers/" + encodeURIComponent(freezerId), {target_freezer_id: targetId}));
+      const deleted = await this.run(() => this.api("DELETE", "/freezers/" + encodeURIComponent(freezerId), {target_freezer_id: targetId}));
+      if (!deleted) return;
       const fallbackId = targetId || targets[0].id;
       this.selectedFreezerId = fallbackId;
       this.form = {...(this.form || {}), freezer_id: fallbackId, drawer_id: ""};
@@ -509,7 +512,8 @@
         ? assigned + " termék marad a fagyasztóban, de a szekció-hozzárendelésük megszűnik („Nincs megadva”)."
         : "A szekcióhoz nem tartozik termék.";
       if (!confirm("Biztosan törlöd a(z) „" + drawer.name + "” szekciót?\n\n" + consequence)) return;
-      await this.run(() => this.api("DELETE", "/freezers/" + encodeURIComponent(freezerId) + "/drawers/" + encodeURIComponent(drawerId)));
+      const deleted = await this.run(() => this.api("DELETE", "/freezers/" + encodeURIComponent(freezerId) + "/drawers/" + encodeURIComponent(drawerId)));
+      if (!deleted) return;
       this.form = {...(this.form || {}), freezer_id: freezerId, drawer_id: ""};
       this.persistFormDraft();
       this.syncDrawerOptions(true);
