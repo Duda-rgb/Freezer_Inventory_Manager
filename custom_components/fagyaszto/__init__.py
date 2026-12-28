@@ -84,8 +84,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not hass.data.get(DOMAIN, {}).get("views_registered"):
         await async_setup(hass, {})
 
-    if not frontend.async_panel_exists(hass, PANEL_URL_PATH):
-        await panel_custom.async_register_panel(
+    # Re-register the panel on every config-entry setup so an updated module URL
+    # (versioned cache key) is applied even when the panel was already registered.
+    frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+    await panel_custom.async_register_panel(
             hass,
             webcomponent_name=PANEL_NAME,
             frontend_url_path=PANEL_URL_PATH,
