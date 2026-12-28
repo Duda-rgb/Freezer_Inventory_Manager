@@ -86,13 +86,28 @@
     connectedCallback() {
       // Reconnection must not rebuild the form or discard live control state.
       if (!this.shadowRoot.querySelector(".wrap")) this.render();
+      // Keep every signed-in Home Assistant client in sync with shared server data.
+      if (!this.refreshTimer) {
+        this.refreshTimer = window.setInterval(() => {
+          if (document.visibilityState === "visible" && this.hass && !this.busy && !this.refreshing) {
+            this.refresh();
+          }
+        }, 5000);
+      }
     }
-    disconnectedCallback() {}
+    disconnectedCallback() {
+      if (this.refreshTimer) {
+        window.clearInterval(this.refreshTimer);
+        this.refreshTimer = null;
+      }
+    }
     async api(method, path, body) {
       if (!this.hass) throw new Error("A Home Assistant kapcsolat nem érhető el.");
       return this.hass.callApi(method, "fagyaszto" + path, body);
     }
     async refresh() {
+      if (this.refreshing || !this.hass) return;
+      this.refreshing = true;
       try {
         const data = await this.api("GET", "/items");
         this.items = data.items || [];
@@ -100,8 +115,11 @@
         this.log = data.log || [];
         this.error = "";
       } catch (e) { this.error = errorMessage(e); }
-      // Populate the form selector separately, and only when it is not active.
+      finally { this.refreshing = false; }
+      // Refresh both selectors from the shared server snapshot. Their own guards
+      // prevent option replacement after the user starts interacting with a form.
       this.syncFreezerOptions();
+      this.syncDrawerOptions();
       this.updateView();
     }
     async run(fn) {
@@ -266,7 +284,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.6.4" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.6.5" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
