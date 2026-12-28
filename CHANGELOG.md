@@ -1,4 +1,5 @@
 ## 1.6.7
+- Ha a felhasználó megszakítja a törlést, vagy a szerver elutasítja a műveletet, a meglévő fagyasztó-, szekció- és termék-hozzárendelések változatlanok maradnak.
 - A termékűrlapon külön „Átnevezés” és „Törlés” művelet került a fagyasztó- és szekcióválasztó mellé.
 - A fagyasztók neve közvetlenül javítható; az átnevezés nem módosítja a termékeket és a készletmennyiségeket.
 - Nem üres fagyasztó törlésekor a felhasználó célfagyasztót választ. A termékek átkerülnek a kiválasztott fagyasztóba, a szekció-hozzárendelésük törlődik; készletadat nem vész el.
