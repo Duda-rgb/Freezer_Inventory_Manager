@@ -392,7 +392,7 @@ class FagyasztoImportView(BaseFagyasztoView):
                 is_legacy = freezer.get("legacy") is True or freezer["id"] in {"freezer-1", "freezer-2"} or freezer["name"].strip().casefold() in {"1. fagyasztó", "2. fagyasztó"}
                 freezers.append({"id": freezer["id"], "name": freezer["name"][:40], "drawers": freezer.get("drawers", []) if isinstance(freezer.get("drawers", []), list) else [], **({"legacy": True} if is_legacy else {})})
             freezer_ids = {f["id"] for f in freezers}
-            items = [_validate_item(item, allow_zero=True, keep_id=True, freezer_ids=freezer_ids) for item in raw_items]
+            items = [_validate_item(item, allow_zero=True, keep_id=True, freezer_ids=freezer_ids, drawer_ids={d["id"] for freezer in freezers if freezer["id"] == item.get("freezer_id") for d in freezer.get("drawers", [])}) for item in raw_items]
             ids = [item["id"] for item in items]
             if len(ids) != len(set(ids)):
                 raise InputError("A mentésben ismétlődő termékazonosító található.")
