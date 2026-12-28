@@ -49,7 +49,7 @@ def _number(value: Any, field: str, *, allow_zero: bool = False) -> float:
     return rounded
 
 
-def _validate_item(payload: Any, *, allow_zero: bool = False, keep_id: bool = False, freezer_ids: set[str] | None = None) -> dict:
+def _validate_item(payload: Any, *, allow_zero: bool = False, keep_id: bool = False, freezer_ids: set[str] | None = None, drawer_ids: set[str] | None = None) -> dict:
     if not isinstance(payload, dict):
         raise InputError("A termék adatai hibásak.")
     name = payload.get("name")
@@ -67,8 +67,13 @@ def _validate_item(payload: Any, *, allow_zero: bool = False, keep_id: bool = Fa
     freezer_id = payload.get("freezer_id")
     if not isinstance(freezer_id, str) or (freezer_ids is not None and freezer_id not in freezer_ids):
         raise InputError("Válassz egy létező fagyasztót.")
+    drawer_id = payload.get("drawer_id") or ""
+    if not isinstance(drawer_id, str) or len(drawer_id) > 80:
+        raise InputError("A fiókazonosító hibás.")
+    if drawer_id and drawer_ids is not None and drawer_id not in drawer_ids:
+        raise InputError("A kiválasztott fiók nem ehhez a fagyasztóhoz tartozik.")
     return {
-        "id": item_id, "name": name.strip(), "freezer_id": freezer_id,
+        "id": item_id, "name": name.strip(), "freezer_id": freezer_id, "drawer_id": drawer_id,
         "qty": _number(payload.get("qty"), "Mennyiség", allow_zero=allow_zero),
         "unit": unit,
         "stored": _date_value(payload.get("stored", ""), "betárolás"),
@@ -145,7 +150,7 @@ class FagyasztoCollectionView(BaseFagyasztoView):
         try:
             payload = await self._body(request)
             snapshot = await self.store.async_snapshot()
-            item = _validate_item(payload, freezer_ids={f["id"] for f in snapshot.get("freezers", DEFAULT_FREEZERS)})
+            item = _validate_item(payload, freezer_ids={f["id"] for f in snapshot.get("freezers", DEFAULT_FREEZERS)}, drawer_ids={d["id"] for f in snapshot.get("freezers", []) if f["id"] == payload.get("freezer_id") for d in f.get("drawers", [])})
         except InputError as err:
             return _json_error(str(err))
         def mutate(data: dict) -> None:
@@ -171,6 +176,7 @@ class FagyasztoItemView(BaseFagyasztoView):
             item = _validate_item(
                 {**payload, "id": item_id}, keep_id=True,
                 freezer_ids={f["id"] for f in snapshot.get("freezers", DEFAULT_FREEZERS)},
+                drawer_ids={d["id"] for f in snapshot.get("freezers", []) if f["id"] == payload.get("freezer_id") for d in f.get("drawers", [])},
             )
         except InputError as err:
             return _json_error(str(err))
@@ -273,6 +279,39 @@ class FagyasztoFreezersView(BaseFagyasztoView):
         return web.json_response({"freezer": freezer, "freezers": result["freezers"]}, status=201)
 
 
+class FagyasztoDrawersView(BaseFagyasztoView):
+    """List and create drawers belonging to one freezer."""
+    url = f"{API_BASE}/freezers/{{freezer_id}}/drawers"
+    name = "api:fagyaszto:drawers"
+    async def get(self, request: web.Request, freezer_id: str) -> web.Response:
+        snapshot = await self.store.async_snapshot()
+        freezer = next((f for f in snapshot.get("freezers", []) if f["id"] == freezer_id), None)
+        if freezer is None: return _json_error("A fagyasztó nem található.", 404)
+        return web.json_response({"drawers": freezer.get("drawers", [])})
+    async def post(self, request: web.Request, freezer_id: str) -> web.Response:
+        try:
+            payload = await self._body(request)
+            name = payload.get("name")
+            if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40:
+                raise InputError("A fiók neve kötelező, legfeljebb 40 karakter lehet.")
+            name = name.strip()
+        except InputError as err: return _json_error(str(err))
+        drawer = {"id": "drawer-" + str(uuid.uuid4()), "name": name}
+        def mutate(data: dict) -> None:
+            freezer = next((f for f in data.get("freezers", []) if f["id"] == freezer_id), None)
+            if freezer is None: raise KeyError(freezer_id)
+            freezer.setdefault("drawers", [])
+            if len(freezer["drawers"]) >= 50: raise InputError("Egy fagyasztóhoz legfeljebb 50 fiók vehető fel.")
+            if any(d["name"].casefold() == name.casefold() for d in freezer["drawers"]):
+                raise InputError("Ebben a fagyasztóban már létezik ilyen nevű fiók.")
+            freezer["drawers"].append(drawer)
+        try: result = await self.store.async_mutate(mutate)
+        except InputError as err: return _json_error(str(err), 409)
+        except KeyError: return _json_error("A fagyasztó nem található.", 404)
+        updated = next(f for f in result["freezers"] if f["id"] == freezer_id)
+        return web.json_response({"drawer": drawer, "drawers": updated["drawers"]}, status=201)
+
+
 class FagyasztoFreezerView(BaseFagyasztoView):
     """Rename or delete a freezer location."""
 
@@ -351,7 +390,7 @@ class FagyasztoImportView(BaseFagyasztoView):
                 if not isinstance(freezer, dict) or not isinstance(freezer.get("id"), str) or not isinstance(freezer.get("name"), str) or not freezer["name"].strip():
                     raise InputError("A mentés fagyasztólistája hibás.")
                 is_legacy = freezer.get("legacy") is True or freezer["id"] in {"freezer-1", "freezer-2"} or freezer["name"].strip().casefold() in {"1. fagyasztó", "2. fagyasztó"}
-                freezers.append({"id": freezer["id"], "name": freezer["name"][:40], **({"legacy": True} if is_legacy else {})})
+                freezers.append({"id": freezer["id"], "name": freezer["name"][:40], "drawers": freezer.get("drawers", []) if isinstance(freezer.get("drawers", []), list) else [], **({"legacy": True} if is_legacy else {})})
             freezer_ids = {f["id"] for f in freezers}
             items = [_validate_item(item, allow_zero=True, keep_id=True, freezer_ids=freezer_ids) for item in raw_items]
             ids = [item["id"] for item in items]
