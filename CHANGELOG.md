@@ -1,3 +1,9 @@
+## 1.6.0 – 2026-12-28
+- A készletlistában minden terméknél megjelenik a fagyasztó neve és a fiók neve; fiók nélküli terméknél a „Nincs megadva” felirat látható.
+- A meglévő fiók-hozzárendelések, termékadatok és készletmennyiségek változatlanok maradnak.
+- Bevezetve a központi VERSION fájl; a kiadás verziója egyezik az integráció, a panel és a manifest verziójával.
+- A verziókonzisztencia automatikus tesztet kapott.
+
 ## 1.5.0 – 2026-12-28
 - Termékenként megadható a tárolási fiók; a fióklista fagyasztónként külön kezelhető.
 - Új, szabadon elnevezhető fiók közvetlenül a termékűrlapról felvehető; a kiválasztott fiók szerkesztéskor módosítható.
