@@ -31,11 +31,12 @@ jobs:
             printing { print }
           ' CHANGELOG.md > /tmp/release-notes.md
           test -s /tmp/release-notes.md
+          # Recreate the release tag at this exact release commit. Editing an
+          # existing GitHub Release changes its notes but does not move its tag.
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release edit "${TAG}" --title "Freezer Inventory Manager ${VERSION}" --notes-file /tmp/release-notes.md
-          else
-            gh release create "${TAG}" --target "${GITHUB_SHA}" --title "Freezer Inventory Manager ${VERSION}" --notes-file /tmp/release-notes.md
+            gh release delete "${TAG}" --yes --cleanup-tag
           fi
+          gh release create "${TAG}" --target "${GITHUB_SHA}" --title "Freezer Inventory Manager ${VERSION}" --notes-file /tmp/release-notes.md
           # Normalize historical release descriptions too: version headings use
           # version numbers only, while GitHub keeps its own publication timestamp.
           while IFS= read -r RELEASE_TAG; do
