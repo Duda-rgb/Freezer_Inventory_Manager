@@ -266,7 +266,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.6.2" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.6.3" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -280,7 +280,7 @@
               <div class="grid"><div><label>Mennyiség</label><input name="qty" type="number" min="0.001" max="1000000000" step="0.001" required value="${esc(this.form?.qty ?? 1)}"></div>
               <div><label>Mértékegység</label><select name="unit">${units.map(x=>'<option '+((this.form?.unit||"csomag")===x?"selected":"")+'>'+x+'</option>').join("")}</select></div></div>
               <div class="freezer-label"><label>Fagyasztó</label><button type="button" class="add-freezer" id="addFreezer" title="Új fagyasztó felvétele" aria-label="Új fagyasztó felvétele">+</button></div><select name="freezer_id">${this.freezers.filter(x=>!x.legacy).map(x=>'<option value="'+esc(x.id)+'" '+((((this.form?.freezer_id && this.freezers.some(x=>x.id===this.form.freezer_id&&!x.legacy))?this.form.freezer_id:(this.selectedFreezerId||this.freezerFilter||this.freezers.find(x=>!x.legacy)?.id)))===x.id?"selected":"")+'>'+esc(x.name)+'</option>').join("")}</select>
-              <div class="freezer-label"><label>Tárolóhely</label><button type="button" class="add-freezer" id="addDrawer" title="Új tárolóhely felvétele" aria-label="Új tárolóhely felvétele">+</button></div><select name="drawer_id"><option value="">Nincs megadva</option>${(this.freezers.find(x=>x.id===(this.form?.freezer_id||this.selectedFreezerId||this.freezerFilter||this.freezers.find(f=>!f.legacy)?.id))?.drawers||[]).map(d=>'<option value="'+esc(d.id)+'" '+((this.form?.drawer_id||"")===d.id?"selected":"")+'>'+esc(d.name)+'</option>').join("")}</select>
+              <div class="freezer-label"><label>Szekció</label><button type="button" class="add-freezer" id="addDrawer" title="Új szekció felvétele" aria-label="Új szekció felvétele">+</button></div><select name="drawer_id"><option value="">Nincs megadva</option>${(this.freezers.find(x=>x.id===(this.form?.freezer_id||this.selectedFreezerId||this.freezerFilter||this.freezers.find(f=>!f.legacy)?.id))?.drawers||[]).map(d=>'<option value="'+esc(d.id)+'" '+((this.form?.drawer_id||"")===d.id?"selected":"")+'>'+esc(d.name)+'</option>').join("")}</select>
               <label>Kategória</label><select name="category">${categories.map(x=>'<option '+((this.form?.category||"Egyéb")===x?"selected":"")+'>'+x+'</option>').join("")}</select>
               <div class="grid"><div><label>Betárolás dátuma</label><input name="stored" type="date" value="${esc(this.form?.stored||today())}"></div>
               <div><label>Minőségmegőrzés</label><input name="bestBefore" type="date" value="${esc(this.form?.bestBefore||"")}"></div></div>
@@ -393,7 +393,7 @@
       const root=this.shadowRoot.querySelector("#list"); if(!root)return;
       const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const rows=this.items.filter(x=>Number(x.qty)>0 && (!this.freezerFilter||x.freezer_id===this.freezerFilter) && (x.name.toLocaleLowerCase("hu-HU").includes((this.search||"").toLocaleLowerCase("hu-HU"))) && (!this.filter||x.category===this.filter)).sort((a,b)=>a.name.localeCompare(b.name,"hu"));
-      root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><div class="name">'+esc(x.name)+'</div><div class="location">Tárolási hely: '+esc(this.freezers.find(f=>f.id===x.freezer_id)?.name||"Ismeretlen fagyasztó")+' · Tárolóhely: '+esc((this.freezers.find(f=>f.id===x.freezer_id)?.drawers||[]).find(d=>d.id===x.drawer_id)?.name||"Nincs megadva")+'</div><div class="meta">'+esc(x.category)+' · Betárolva: '+esc(x.stored||"—")+' · Minőségmegőrzés: <span class="'+(x.bestBefore&&x.bestBefore<today()?"expired":"")+'">'+esc(x.bestBefore||"—")+'</span></div><div class="actions"><button data-take="'+esc(x.id)+'">Kivétel</button><button data-edit="'+esc(x.id)+'">Szerkesztés</button><button class="danger" data-del="'+esc(x.id)+'">Törlés</button></div></div><div class="qty">'+esc(Number(x.qty).toLocaleString("hu-HU"))+' '+esc(x.unit)+'</div></article>').join(""):'<div class="empty">Nincs megjeleníthető termék. Vedd fel az első tételt az űrlapon.</div>';
+      root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><div class="name">'+esc(x.name)+'</div><div class="location">Tárolási hely: '+esc(this.freezers.find(f=>f.id===x.freezer_id)?.name||"Ismeretlen fagyasztó")+' · Szekció: '+esc((this.freezers.find(f=>f.id===x.freezer_id)?.drawers||[]).find(d=>d.id===x.drawer_id)?.name||"Nincs megadva")+'</div><div class="meta">'+esc(x.category)+' · Betárolva: '+esc(x.stored||"—")+' · Minőségmegőrzés: <span class="'+(x.bestBefore&&x.bestBefore<today()?"expired":"")+'">'+esc(x.bestBefore||"—")+'</span></div><div class="actions"><button data-take="'+esc(x.id)+'">Kivétel</button><button data-edit="'+esc(x.id)+'">Szerkesztés</button><button class="danger" data-del="'+esc(x.id)+'">Törlés</button></div></div><div class="qty">'+esc(Number(x.qty).toLocaleString("hu-HU"))+' '+esc(x.unit)+'</div></article>').join(""):'<div class="empty">Nincs megjeleníthető termék. Vedd fel az első tételt az űrlapon.</div>';
       root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>this.edit(b.dataset.edit));
       root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>this.remove(b.dataset.del));
       root.querySelectorAll("[data-take]").forEach(b=>b.onclick=()=>this.take(b.dataset.take));
@@ -436,10 +436,10 @@
     async addDrawer() {
       const freezerId = this.form?.freezer_id || this.selectedFreezerId || this.freezers.find(f=>!f.legacy)?.id || "";
       if (!freezerId) { alert("Előbb hozz létre vagy válassz egy fagyasztót."); return; }
-      const raw = prompt("Add meg az új tárolóhely nevét (pl. 1. polc vagy felső fiók; legfeljebb 40 karakter):");
+      const raw = prompt("Add meg az új szekció nevét (pl. 1. polc vagy felső fiók; legfeljebb 40 karakter):");
       if (raw === null) return;
       const name = raw.trim();
-      if (!name || name.length > 40) { alert("A tárolóhely neve kötelező, legfeljebb 40 karakter lehet."); return; }
+      if (!name || name.length > 40) { alert("A szekció neve kötelező, legfeljebb 40 karakter lehet."); return; }
       await this.run(async () => {
         const result = await this.api("POST", "/freezers/"+encodeURIComponent(freezerId)+"/drawers", {name});
         const freezer = this.freezers.find(f=>f.id===freezerId);
