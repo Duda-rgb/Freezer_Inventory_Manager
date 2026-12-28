@@ -1,47 +1,54 @@
-## 1.6.1 – 2026-12-28
+## 1.6.2
+- A „Fiók” megnevezés helyett általános „Tárolóhely” szerepel; így polcok, rekeszek és fiókok egyaránt felvehetők.
+- Új tárolóhely neve közvetlenül a termék űrlapjáról adható meg, például „1. polc” vagy „Felső fiók”.
+- A készletlistában a fagyasztó neve mellett a tárolóhely neve jelenik meg.
+- A korábbi fiók-hozzárendelések és készletadatok változatlanul megmaradnak; az adattárolási/API-mezők kompatibilitási okból nem változnak.
+- A verziókövetési útmutató bővült a rögzítendő változástípusokkal és a felhasználói szempontú megfogalmazás szabályaival.
+
+## 1.6.1
 - A készletlistában a tárolási hely külön, jól látható sorban jelenik meg: fagyasztó neve és fiók neve.
 - A panel újraregisztrálja magát integrációbetöltéskor, így az új verziójú frontend modul és cache-kulcs érvényesül.
 - A GitHub Releases közzététele automatizált: a CHANGELOG frissítésekor a rendszer a VERSION alapján verziótaget és kiadást készít.
 - A verziókonzisztencia automatikus tesztje ellenőrzi a VERSION, manifest, panel és frontend cache-verzió egyezését.
 
-## 1.6.0 – 2026-12-28
+## 1.6.0 
 - A készletlistában minden terméknél megjelenik a fagyasztó neve és a fiók neve; fiók nélküli terméknél a „Nincs megadva” felirat látható.
 - A meglévő fiók-hozzárendelések, termékadatok és készletmennyiségek változatlanok maradnak.
 - Bevezetve a központi VERSION fájl; a kiadás verziója egyezik az integráció, a panel és a manifest verziójával.
 - A verziókonzisztencia automatikus tesztet kapott.
 
-## 1.5.0 – 2026-12-28
+## 1.5.0 
 - Termékenként megadható a tárolási fiók; a fióklista fagyasztónként külön kezelhető.
 - Új, szabadon elnevezhető fiók közvetlenül a termékűrlapról felvehető; a kiválasztott fiók szerkesztéskor módosítható.
 - A régi vagy fiók nélküli tételek „Nincs megadva” értékkel működnek tovább.
 - A fiókadatok a Home Assistant helyi tárolójában és a JSON-mentésben is megőrződnek.
 - Frontend cache-verzió frissítve 1.5.0-ra.
 
-## 1.4.2 – 2026-12-27
+## 1.4.2 
 - A generált receptek külön-külön bezárhatók a receptkártyán megjelenő „× Bezárás” gombbal.
 - A bezárás csak az adott receptet távolítja el az aktuális felületről; a fagyasztókészletet és a készletnaplót nem módosítja.
 - A frontend gyorsítótár-verziója 1.4.2-re emelve.
 
-## 1.4.1 – 2026-12-27
+## 1.4.1 
 - Javítva a receptkártyák tápértékblokkjának láthatósága: hangsúlyosabb keret, kontrasztosabb energiaértékek és kényszerített láthatóság.
 - A frontend gyorsítótár-verziója 1.4.1-re emelve, hogy a Home Assistant új JavaScript-fájlt töltsön be.
 
-## 1.4.0 – 2026-12-27
+## 1.4.0 
 - A Gemini receptajánló átmeneti túlterhelés vagy hálózati hiba esetén legfeljebb két automatikus újrapróbálkozást végez, rövid várakozással.
 - A receptkártyákon megjelennek a Gemini által becsült tápértékek: kcal/adag, kcal/teljes recept, fehérje, szénhidrát, zsír és rost adagonként.
 - A tápértékek szerveroldali ellenőrzést kapnak; hiányzó, nem véges vagy életszerűtlenül nagy érték esetén a recept nem jelenik meg.
 - Nincs napi kalóriacél, étkezési napló, személyenkénti profil vagy elfogyasztott adagok rögzítése.
 - Frissítve az integráció és a frontend gyorsítótár-verziója 1.4.0-ra.
 
-## 1.3.2 – 2026-12-27
+## 1.3.2 
 - A Gemini API hibaválaszai mostantól részletesebben jelennek meg, beleértve a Google által visszaadott HTTP-státuszt és hibaüzenetet.
 - Javítva a nem JSON formátumú Gemini-válasz hibakezelése.
 - A Gemini 3.8 Flash kérésből eltávolítva a már nem használandó `temperature` paraméter.
 
-## 1.3.1 – 2026-12-27
+## 1.3.1 
 - Javítva a Gemini API-kulcs beállítási felületének 500-as hibája: az OptionsFlow már a Home Assistant által biztosított `config_entry` tulajdonságot használja, a régi konstruktoros hozzárendelés nélkül.
 
-## 1.3.0 – 2026-12-27
+## 1.3.0 
 - Új, opcionális Gemini AI receptajánló, amely kizárólag a felhasználó kézi gombnyomására indul el; nincs automatikus vagy időzített generálás.
 - A Gemini csak kézi kéréskor kapja meg az összes fagyasztó aktív készlettételeinek nevét, mennyiségét, mértékegységét, kategóriáját és a fagyasztó nevét.
 - A készletmozgási napló és a termékazonosítók nem kerülnek továbbításra.
@@ -49,65 +56,65 @@
 - Teljes, magyar nyelvű receptkártyák mennyiségekkel, elkészítési lépésekkel, idővel, adaggal és a hozzávalók fagyasztóhelyével.
 - Jelszóként maszkolt Gemini API-kulcs beállítási lehetőség az integráció opcióiban; a kulcsot csak a backend használja.
 
-## 1.2.12 – 2026-12-27
+## 1.2.12 
 - A mobilos űrlapmezők változásakor már kizárólag a ténylegesen módosított mező kerül mentésre; a többi mező értékét nem olvassa vissza a program a natív választó bezárásakor.
 - Az első felhasználói interakciótól kezdve a háttérfrissítés nem szinkronizálja újra az űrlap fagyasztóválasztóját.
 - A piszkozat mentése külön metódusba került, így az új fagyasztó kiválasztása is következetesen megőrződik.
 
-## 1.2.11 – 2026-12-27
+## 1.2.11 
 - A panel újracsatlakozásakor nem épül újra a már létező űrlap.
 - Amíg bármelyik űrlapmező aktív, semmilyen panelrész és legördülő lista nem módosul háttérfrissítésből.
 - A függőben lévő fagyasztólista- és nézetfrissítés csak az űrlap teljes elhagyása után fut le.
 - A piszkozat helyi és munkamenet-tárhelyre is mentődik a mobilos beágyazott böngészők jobb támogatásához.
 
-## 1.2.10 – 2026-12-27
+## 1.2.10 
 - A háttérből érkező készletfrissítés többé semmilyen termékűrlap-mezőt vagy natív legördülőt nem módosít.
 - A fagyasztóválasztó opciói külön szinkronizálódnak, és csak akkor, ha a legördülő nincs használatban.
 - Az input/change eseményeket capture fázisban rögzíti; a módosított mező aktuális értékét külön is megőrzi a teljes piszkozatban.
 - A fagyasztó vagy kategória kiválasztása nem indít űrlap-újraépítést vagy háttérből történő űrlapmező-frissítést.
 
-## 1.2.9 – 2026-12-27
+## 1.2.9 
 - A mezők közötti fókuszváltáskor már nem indul függőben lévő nézetfrissítés; mobilos WebView esetén ez korábban váratlan újrarenderelést válthatott ki.
 - A teljes, félbehagyott űrlap tartalma az adott eszköz böngészőjében megőrződik, és panel-újrabetöltés után visszaáll.
 - A piszkozat csak sikeres mentés vagy a Mégse gomb megnyomása után törlődik.
 
-## 1.2.8 – 2026-12-27
+## 1.2.8 
 - Mobilon és tableten a felület adatfrissítései elhalasztódnak, amíg egy űrlapmező vagy natív legördülő lista fókuszban van.
 - A mezők értékét közvetlenül az eseményből menti a program; gépelés közben nem hoz létre `FormData` objektumot.
 - A függőben lévő nézetfrissítés csak az űrlap elhagyása után fut le.
 
-## 1.2.7 – 2026-12-27
+## 1.2.7 
 - A frissítés már nem építi újra a teljes felületet háttéradat-frissítéskor vagy mentési állapotváltáskor; a fókuszban lévő űrlapmező és natív legördülő lista DOM-eleme változatlan marad.
 - A fagyasztóválasztók adatai helyben frissülnek, a kiválasztott érték megőrzésével.
 - Mentés után csak a sikeres beküldést követően épül újra az űrlap.
 
-## 1.2.6 – 2026-12-27
+## 1.2.6 
 - A 10 másodperces automatikus teljes panelfrissítés kikapcsolva; mobilon nem zárja be gépelés közben a billentyűzetet vagy a fagyasztóválasztót.
 - A készletműveletek után továbbra is automatikus frissítés történik.
 
-## 1.2.5 – 2026-12-27
+## 1.2.5 
 - Javítva a háttérfrissítés miatti fókuszvesztés és a fagyasztóválasztó megszakadása.
 - A termékűrlap mezői gépelés közben is megőrzik az aktuális értéküket.
 
-## 1.2.3 — 2026-12-27
+## 1.2.3 
 
 - Added a custom freezer inventory hero illustration to the Home Assistant panel.
 - Changed the sidebar icon to `mdi:fridge-outline`.
 
-## 1.2.2 — 2026-12-27
+## 1.2.2 
 
 - Removed the two automatically created default freezer locations; users now create their own named locations.
 - Preserved products assigned to legacy default freezers and move them to the first user-created freezer.
 - Updated storage migration and frontend cache version.
 
-## 1.2.1 — 2026-12-27
+## 1.2.1 
 
 - Fixed the frontend API path: Home Assistant `hass.callApi()` already adds the `/api/` prefix, so the panel now passes `fagyaszto/...` rather than `/api/fagyaszto/...`.
 - Bumped the panel asset cache version to 1.2.1 so browsers load the corrected JavaScript.
 
 # Changelog
 
-## 1.1.0 — 2026-12-27
+## 1.1.0 
 
 - Added two separate freezer locations: 1. fagyasztó and 2. fagyasztó.
 - Added a freezer selector when adding or editing a product.
