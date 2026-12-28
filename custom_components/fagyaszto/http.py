@@ -69,9 +69,9 @@ def _validate_item(payload: Any, *, allow_zero: bool = False, keep_id: bool = Fa
         raise InputError("Válassz egy létező fagyasztót.")
     drawer_id = payload.get("drawer_id") or ""
     if not isinstance(drawer_id, str) or len(drawer_id) > 80:
-        raise InputError("A tárolóhely-azonosító hibás.")
+        raise InputError("A szekció-azonosító hibás.")
     if drawer_id and drawer_ids is not None and drawer_id not in drawer_ids:
-        raise InputError("A kiválasztott tárolóhely nem ehhez a fagyasztóhoz tartozik.")
+        raise InputError("A kiválasztott szekció nem ehhez a fagyasztóhoz tartozik.")
     return {
         "id": item_id, "name": name.strip(), "freezer_id": freezer_id, "drawer_id": drawer_id,
         "qty": _number(payload.get("qty"), "Mennyiség", allow_zero=allow_zero),
@@ -293,7 +293,7 @@ class FagyasztoDrawersView(BaseFagyasztoView):
             payload = await self._body(request)
             name = payload.get("name")
             if not isinstance(name, str) or not name.strip() or len(name.strip()) > 40:
-                raise InputError("A tárolóhely neve kötelező, legfeljebb 40 karakter lehet.")
+                raise InputError("A szekció neve kötelező, legfeljebb 40 karakter lehet.")
             name = name.strip()
         except InputError as err: return _json_error(str(err))
         drawer = {"id": "drawer-" + str(uuid.uuid4()), "name": name}
@@ -301,9 +301,9 @@ class FagyasztoDrawersView(BaseFagyasztoView):
             freezer = next((f for f in data.get("freezers", []) if f["id"] == freezer_id), None)
             if freezer is None: raise KeyError(freezer_id)
             freezer.setdefault("drawers", [])
-            if len(freezer["drawers"]) >= 50: raise InputError("Egy fagyasztóhoz legfeljebb 50 tárolóhely vehető fel.")
+            if len(freezer["drawers"]) >= 50: raise InputError("Egy fagyasztóhoz legfeljebb 50 szekció vehető fel.")
             if any(d["name"].casefold() == name.casefold() for d in freezer["drawers"]):
-                raise InputError("Ebben a fagyasztóban már létezik ilyen nevű tárolóhely.")
+                raise InputError("Ebben a fagyasztóban már létezik ilyen nevű szekció.")
             freezer["drawers"].append(drawer)
         try: result = await self.store.async_mutate(mutate)
         except InputError as err: return _json_error(str(err), 409)
