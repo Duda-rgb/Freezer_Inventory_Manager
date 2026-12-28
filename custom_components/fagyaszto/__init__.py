@@ -21,6 +21,7 @@ from .const import (
 from .http import (
     FagyasztoCollectionView,
     FagyasztoFreezerView,
+    FagyasztoDrawersView,
     FagyasztoFreezersView,
     FagyasztoImportView,
     FagyasztoItemView,
@@ -64,6 +65,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         FagyasztoCollectionView(store),
         FagyasztoFreezersView(store),
         FagyasztoFreezerView(store),
+        FagyasztoDrawersView(store),
         FagyasztoItemView(store),
         FagyasztoTakeView(store),
         FagyasztoImportView(store),
