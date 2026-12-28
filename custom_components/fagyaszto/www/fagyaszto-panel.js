@@ -256,7 +256,7 @@
           button:disabled{opacity:.5;cursor:wait}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
           .toolbar input{flex:1;min-width:140px}.list{display:grid;gap:8px}
           .item{padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
-          .name{font-weight:700;font-size:16px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--secondary-text-color);margin-top:5px;line-height:1.5}
+          .name{font-weight:700;font-size:16px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--secondary-text-color);margin-top:5px;line-height:1.5}.location{font-size:13px;font-weight:700;color:var(--primary-text-color);margin-top:6px;padding:6px 9px;border-left:3px solid var(--primary-color);background:var(--secondary-background-color);border-radius:4px;line-height:1.4}
           .qty{font-size:18px;font-weight:700;color:var(--primary-color);white-space:nowrap;text-align:right}
           .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px}
           .error{background:color-mix(in srgb,var(--error-color) 12%,transparent);border:1px solid var(--error-color);padding:10px;border-radius:8px;margin:12px 0}
@@ -266,7 +266,7 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.6.0" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.6.1" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
           <section class="stats">
             <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
             <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
@@ -393,7 +393,7 @@
       const root=this.shadowRoot.querySelector("#list"); if(!root)return;
       const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const rows=this.items.filter(x=>Number(x.qty)>0 && (!this.freezerFilter||x.freezer_id===this.freezerFilter) && (x.name.toLocaleLowerCase("hu-HU").includes((this.search||"").toLocaleLowerCase("hu-HU"))) && (!this.filter||x.category===this.filter)).sort((a,b)=>a.name.localeCompare(b.name,"hu"));
-      root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><div class="name">'+esc(x.name)+'</div><div class="meta">'+esc(x.category)+' · Fagyasztó: '+esc(this.freezers.find(f=>f.id===x.freezer_id)?.name||"Ismeretlen fagyasztó")+' · Fiók: '+esc((this.freezers.find(f=>f.id===x.freezer_id)?.drawers||[]).find(d=>d.id===x.drawer_id)?.name||"Nincs megadva")+' · Betárolva: '+esc(x.stored||"—")+' · Minőségmegőrzés: <span class="'+(x.bestBefore&&x.bestBefore<today()?"expired":"")+'">'+esc(x.bestBefore||"—")+'</span></div><div class="actions"><button data-take="'+esc(x.id)+'">Kivétel</button><button data-edit="'+esc(x.id)+'">Szerkesztés</button><button class="danger" data-del="'+esc(x.id)+'">Törlés</button></div></div><div class="qty">'+esc(Number(x.qty).toLocaleString("hu-HU"))+' '+esc(x.unit)+'</div></article>').join(""):'<div class="empty">Nincs megjeleníthető termék. Vedd fel az első tételt az űrlapon.</div>';
+      root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><div class="name">'+esc(x.name)+'</div><div class="location">Tárolási hely: '+esc(this.freezers.find(f=>f.id===x.freezer_id)?.name||"Ismeretlen fagyasztó")+' · Fiók: '+esc((this.freezers.find(f=>f.id===x.freezer_id)?.drawers||[]).find(d=>d.id===x.drawer_id)?.name||"Nincs megadva")+'</div><div class="meta">'+esc(x.category)+' · Betárolva: '+esc(x.stored||"—")+' · Minőségmegőrzés: <span class="'+(x.bestBefore&&x.bestBefore<today()?"expired":"")+'">'+esc(x.bestBefore||"—")+'</span></div><div class="actions"><button data-take="'+esc(x.id)+'">Kivétel</button><button data-edit="'+esc(x.id)+'">Szerkesztés</button><button class="danger" data-del="'+esc(x.id)+'">Törlés</button></div></div><div class="qty">'+esc(Number(x.qty).toLocaleString("hu-HU"))+' '+esc(x.unit)+'</div></article>').join(""):'<div class="empty">Nincs megjeleníthető termék. Vedd fel az első tételt az űrlapon.</div>';
       root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>this.edit(b.dataset.edit));
       root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>this.remove(b.dataset.del));
       root.querySelectorAll("[data-take]").forEach(b=>b.onclick=()=>this.take(b.dataset.take));
