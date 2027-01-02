@@ -28,3 +28,11 @@ def test_readme_latest_release_matches_current_version():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"Latest release: {VERSION}" in readme
     assert f"Legfrissebb kiadás: {VERSION}" in readme
+
+
+def test_premium_startup_failure_is_retried():
+    panel = (ROOT / "custom_components/fagyaszto/www/fagyaszto-panel.js").read_text(encoding="utf-8")
+    assert "this.premiumUnavailable = true" not in panel
+    assert "this.premiumRetryTimer" in panel
+    assert "this.premiumAttached = true" in panel
+    assert "attach(this, entitlement)" in panel
