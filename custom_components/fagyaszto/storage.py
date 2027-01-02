@@ -8,7 +8,7 @@ from typing import Any, Callable
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
-from .const import LEGACY_FREEZERS, STORAGE_KEY, STORAGE_VERSION
+from .const import LEGACY_FREEZERS, STORAGE_KEY, STORAGE_VERSION, UNITS
 
 def utc_now() -> str:
     """Return the current UTC time as an ISO-8601 string."""
@@ -38,6 +38,14 @@ class InventoryStore:
                     or not isinstance(item.get("qty"), (int, float)) or not math.isfinite(item["qty"])
                     or not isinstance(item.get("unit"), str) or not isinstance(item.get("category"), str)):
                 raise HomeAssistantError("A Freezer Inventory Manager készletében hibás tétel található; az eredeti adatok megőrzése érdekében a betöltés leállt.")
+        for row in loaded.get("shopping_list", []):
+            if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
+                    or not isinstance(row.get("name"), str) or not row["name"].strip()
+                    or len(row["name"]) > 70 or row.get("unit") not in UNITS
+                    or isinstance(row.get("qty"), bool) or not isinstance(row.get("qty"), (int, float))
+                    or not math.isfinite(row["qty"]) or not 0 < row["qty"] <= 1_000_000
+                    or not isinstance(row.get("checked", False), bool)):
+                raise HomeAssistantError("A Freezer Inventory Manager bevásárlólistája hibás; az eredeti adatok megőrzése érdekében a betöltés leállt.")
         raw_freezers = loaded.get("freezers", [])
         if not isinstance(raw_freezers, list):
             raise HomeAssistantError("A Freezer Inventory Manager fagyasztólistája hibás.")
