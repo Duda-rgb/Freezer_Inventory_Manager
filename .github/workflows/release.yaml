@@ -1,12 +1,10 @@
 name: Publish GitHub release
 
 on:
+  workflow_dispatch:
   push:
-    branches:
-      - main
-    paths:
-      - CHANGELOG.md
-      - README.md
+    tags:
+      - "v*"
 
 permissions:
   contents: write
@@ -25,24 +23,18 @@ jobs:
         run: |
           VERSION="$(tr -d '[:space:]' < VERSION)"
           TAG="v${VERSION}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "${TAG}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match VERSION ${TAG}."
+            exit 1
+          fi
           awk -v version="${VERSION}" '
             $0 ~ "^## " version "([[:space:]]|$)" { printing=1; print; next }
             printing && /^## / { exit }
             printing { print }
           ' CHANGELOG.md > /tmp/release-notes.md
           test -s /tmp/release-notes.md
-          # Recreate the release tag at this exact release commit. Editing an
-          # existing GitHub Release changes its notes but does not move its tag.
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release delete "${TAG}" --yes --cleanup-tag
+            gh release edit "${TAG}" --title "Freezer Inventory Manager ${VERSION}" --notes-file /tmp/release-notes.md
+          else
+            gh release create "${TAG}" --target "${GITHUB_SHA}" --title "Freezer Inventory Manager ${VERSION}" --notes-file /tmp/release-notes.md
           fi
-          gh release create "${TAG}" --target "${GITHUB_SHA}" --title "Freezer Inventory Manager ${VERSION}" --notes-file /tmp/release-notes.md
-          # Normalize historical release descriptions too: version headings use
-          # version numbers only, while GitHub keeps its own publication timestamp.
-          while IFS= read -r RELEASE_TAG; do
-            [ -n "${RELEASE_TAG}" ] || continue
-            gh release view "${RELEASE_TAG}" --json body --jq .body \
-              | sed -E 's/[[:space:]]+[–—-][[:space:]]+20[0-9]{2}-[0-9]{2}-[0-9]{2}//g' \
-              > /tmp/normalized-release-notes.md
-            gh release edit "${RELEASE_TAG}" --notes-file /tmp/normalized-release-notes.md
-          done < <(gh release list --limit 100 --json tagName --jq '.[].tagName')
