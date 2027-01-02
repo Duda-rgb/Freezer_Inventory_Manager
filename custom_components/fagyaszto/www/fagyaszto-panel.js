@@ -110,7 +110,7 @@
       if (!this.hass || this.premiumAttached || this.premiumAttachPromise) return;
       this.premiumAttachPromise = (async () => {
         try {
-          const entitlement = await this.hass.callApi("GET", "/api/fagyaszto_premium/license");
+          const entitlement = await this.hass.callApi("GET", "fagyaszto_premium/license");
           if (!entitlement?.valid) {
             this.premiumLicenseInvalid = true;
             return;
