@@ -342,6 +342,7 @@
           ${this.error?'<div class="error">'+esc(this.error)+'</div>':""}
           <section class="layout">
             <form class="panel" id="form">
+              <input type="hidden" name="barcode" value="${esc(this.form?.barcode||"")}">
               <h2 id="formTitle">${this.editing?"Termék szerkesztése":"Új termék felvétele"}</h2>
               <label>Termék neve</label><input name="name" maxlength="70" required placeholder="pl. Csirkemell" value="${esc(this.form?.name||"")}" />
               <div class="grid"><div><label>Mennyiség</label><input name="qty" type="number" min="0.001" max="1000000000" step="0.001" required value="${esc(this.form?.qty ?? 1)}"></div>
@@ -615,7 +616,7 @@
     }
     async save(e) {
       e.preventDefault(); const f=new FormData(e.target);
-      const data={name:f.get("name").trim(),qty:Number(f.get("qty")),unit:f.get("unit"),category:f.get("category"),freezer_id:f.get("freezer_id"),drawer_id:f.get("drawer_id")||"",stored:f.get("stored"),bestBefore:f.get("bestBefore"),package_text:f.get("package_text")||""};
+      const data={name:f.get("name").trim(),qty:Number(f.get("qty")),unit:f.get("unit"),category:f.get("category"),freezer_id:f.get("freezer_id"),drawer_id:f.get("drawer_id")||"",stored:f.get("stored"),bestBefore:f.get("bestBefore"),package_text:f.get("package_text")||"",barcode:f.get("barcode")||""};
       await this.run(async()=>{
         if(this.editing) await this.api("PATCH","/items/"+encodeURIComponent(this.editing),data);
         else await this.api("POST","/items",data);
