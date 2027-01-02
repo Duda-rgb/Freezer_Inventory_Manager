@@ -404,6 +404,7 @@
       try {
         const result = await this.api("POST", "/recipes", {});
         this.recipes = Array.isArray(result.recipes) ? result.recipes : [];
+        this.shoppingList = Array.isArray(result.shopping_list) ? result.shopping_list : this.shoppingList;
         this.recipesGeneratedAt = result.generated_at || null;
         if (result.rejected_count > 0) {
           this.recipesNotice = result.rejected_count + " nem megfelelő receptjavaslatot a készletellenőrzés automatikusan kiszűrt.";
@@ -416,6 +417,19 @@
         this.recipesBusy = false;
         this.renderRecipes();
       }
+    }
+    renderShoppingList() {
+      const root = this.shadowRoot.querySelector("#shoppingList");
+      if (!root) return;
+      const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const rows = Array.isArray(this.shoppingList) ? this.shoppingList : [];
+      root.innerHTML = rows.length ? rows.map(item => '<div class="logrow" style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-shop-check="' + esc(item.id) + '" ' + (item.checked ? "checked" : "") + ' style="width:auto;min-height:0"><span style="flex:1;' + (item.checked ? "text-decoration:line-through;opacity:.6" : "") + '">' + esc(item.name) + ' – ' + esc(item.qty) + ' ' + esc(item.unit) + '</span><button type="button" data-shop-delete="' + esc(item.id) + '">Törlés</button></div>').join("") : '<div class="muted" style="padding:10px 0">Még nincs hiányzó hozzávaló a bevásárlólistán.</div>';
+      root.querySelectorAll("[data-shop-check]").forEach(input => input.addEventListener("change", async () => {
+        await this.run(async () => { const result = await this.api("PATCH", "/shopping-list/" + encodeURIComponent(input.dataset.shopCheck), {checked: input.checked}); this.shoppingList = result.shopping_list || []; });
+      }));
+      root.querySelectorAll("[data-shop-delete]").forEach(button => button.addEventListener("click", async () => {
+        await this.run(async () => { const result = await this.api("DELETE", "/shopping-list/" + encodeURIComponent(button.dataset.shopDelete)); this.shoppingList = result.shopping_list || []; });
+      }));
     }
     renderList() {
       const root=this.shadowRoot.querySelector("#list"); if(!root)return;
