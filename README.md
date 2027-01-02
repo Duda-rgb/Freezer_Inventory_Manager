@@ -144,6 +144,8 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
+**Következő kiadás: 1.7.4 (még nincs közzétéve)**
+
 ### Legfrissebb kiadás: 1.7.3
 
 A készletösszesítés külön mutatja az aktív termékek mennyiségét mértékegységenként (kg, g, db, csomag, liter, adag). Csak a ténylegesen használt, pozitív készlettel rendelkező egységek jelennek meg; különböző mértékegységek nem adódnak össze. A verziókövetés automatikus ellenőrzése a CHANGELOG és a README magyar és angol verziójelölését is összeveti a központi VERSION fájllal.
