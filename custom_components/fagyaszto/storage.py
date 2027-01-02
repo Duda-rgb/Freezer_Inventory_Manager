@@ -89,6 +89,7 @@ class InventoryStore:
             mutator(candidate)
             candidate["schema_version"] = 2
             candidate["log"] = candidate.get("log", [])[-5000:]
+            candidate["shopping_list"] = candidate.get("shopping_list", [])[-200:]
             candidate["updated_at"] = utc_now()
             await self._store.async_save(candidate)
             self._data = candidate
