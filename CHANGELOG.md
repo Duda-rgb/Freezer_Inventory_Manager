@@ -1,3 +1,13 @@
+## 1.7.3
+
+### Hozzáadva
+- Opcionális kiszerelési / nettó tömeg mező a termékadatokhoz (például 450 g), a készleten lévő csomagok számától elkülönítve.
+- Beépítési pont a külön licenccel aktiválható Premium funkciók számára: a kiegészítő a meglévő termékfelvételi űrlapba illeszthet kamerás vonalkódolvasást, termékkatalógus-keresést és lejáratidátum-OCR-t, külön oldalsávpanel nélkül.
+
+### Kompatibilitás
+- A korábbi készletadatok és JSON-mentések továbbra is használhatók; a régi tételek kiszerelési mezője üres marad.
+- A Premium kiegészítő nélkül a meglévő ingyenes felület és készletkezelés változatlanul működik.
+
 ## 1.7.2
 
 ### Módosítva
