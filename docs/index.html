@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081b2d">
+  <meta name="description" content="Freezer Inventory Manager – fagyasztókészlet-nyilvántartás közvetlenül a Home Assistantban. Helyi adattárolás, több fagyasztó, készletmozgási napló és opcionális AI-receptek.">
+  <meta property="og:title" content="Freezer Inventory Manager">
+  <meta property="og:description" content="Tudd, mi van a fagyasztóidban. Készletnyilvántartás közvetlenül a Home Assistantban.">
+  <meta property="og:type" content="website">
+  <title>Freezer Inventory Manager – Fagyasztókészlet a Home Assistantban</title>
+  <style>
+    :root{color-scheme:dark;--bg:#071522;--panel:#10283d;--panel2:#0b2032;--text:#eef7ff;--muted:#a9bfd1;--blue:#36b9f4;--blue2:#1689c8;--line:#24445e;--green:#69d5a6;--max:1120px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#16486a 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:inherit} .wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+    header{padding:20px 0;border-bottom:1px solid #ffffff12;background:#071522c9;backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:750;letter-spacing:-.02em}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#45c7ff,#0875b6);display:grid;place-items:center;box-shadow:0 8px 24px #1598d744}.mark svg{width:23px}
+    .navlinks{display:flex;align-items:center;gap:20px}.navlinks a{text-decoration:none;color:var(--muted);font-size:14px}.navlinks a:hover{color:white}.lang{border:1px solid var(--line);border-radius:999px;background:#10283d;color:white;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px}
+    .hero{padding:76px 0 54px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#a8e3ff;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+    h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-.055em;max-width:780px;margin:20px 0}.lead{max-width:680px;color:var(--muted);font-size:clamp(17px,2vw,20px)}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 18px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 19px;border-radius:12px;text-decoration:none;font-weight:750;border:1px solid transparent;transition:.18s}.btn.primary{background:linear-gradient(135deg,#32b8f1,#0878ba);color:#041522;box-shadow:0 10px 28px #0788c533}.btn.primary:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn.secondary{border-color:#42617a;background:#10283d;color:var(--text)}.btn.secondary:hover{border-color:var(--blue)}
+    .note{font-size:13px;color:#89a6bb}.preview{margin-top:42px;border:1px solid #31516a;border-radius:18px;overflow:hidden;background:#0d2438;box-shadow:0 28px 80px #0006}.preview img{display:block;width:100%;height:auto}
+    section{padding:64px 0}.section-head{max-width:700px;margin-bottom:28px}h2{font-size:clamp(28px,4vw,40px);line-height:1.13;letter-spacing:-.04em;margin:0 0 12px}.section-head p{color:var(--muted);margin:0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#112b41,#0b2032)}.feature .ico{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#123d59;color:#8bdcff;font-size:19px;margin-bottom:14px}.feature h3{margin:0 0 7px;font-size:17px}.feature p{margin:0;color:var(--muted);font-size:14px}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.privacy{padding:26px;border:1px solid #28516a;border-radius:18px;background:linear-gradient(145deg,#0d2b40,#0a1e2f)}.privacy ul{padding-left:20px;color:var(--muted)}.privacy li{margin:8px 0}.callout{border-left:3px solid var(--blue);padding:12px 16px;background:#0d2639;color:var(--muted);border-radius:0 10px 10px 0;font-size:14px}
+    .steps{counter-reset:step;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{border:1px solid var(--line);border-radius:15px;padding:20px;background:#0d2234}.step:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#164967;color:#a9e5ff;font-weight:800;margin-bottom:14px}.step h3{font-size:16px;margin:0 0 6px}.step p{font-size:14px;color:var(--muted);margin:0}
+    .faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}.faq article{padding:19px;border:1px solid var(--line);border-radius:14px;background:#0b2031}.faq h3{font-size:15px;margin:0 0 6px}.faq p{font-size:14px;color:var(--muted);margin:0}
+    footer{border-top:1px solid #ffffff16;padding:28px 0 40px;color:#8fa9bc;font-size:13px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot a{color:#b9d9eb;text-decoration:none}
+    [hidden]{display:none!important}
+    @media(max-width:760px){.navlinks a{display:none}.hero{padding-top:52px}.grid,.steps{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.faq{grid-template-columns:1fr}.preview{margin-top:30px}}
+    @media(max-width:480px){.wrap{width:min(100% - 28px,var(--max))}.grid,.steps{grid-template-columns:1fr}.actions .btn{width:100%}.brand span:last-child{font-size:14px}}
+  </style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="#" aria-label="Freezer Inventory Manager">
+    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"><path d="M5 4h14v16H5zM5 9h14M5 15h14M12 4v16"/></svg></span>
+    <span>Freezer Inventory Manager</span>
+  </a>
+  <nav class="navlinks" aria-label="Fő navigáció"><a href="#features" data-hu="Funkciók" data-en="Features">Funkciók</a><a href="#privacy" data-hu="Adatvédelem" data-en="Privacy">Adatvédelem</a><a href="#install" data-hu="Telepítés" data-en="Installation">Telepítés</a></nav>
+  <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <div class="eyebrow"><span class="dot"></span><span data-hu="Nyílt forráskódú Home Assistant-integráció" data-en="Open-source Home Assistant integration">Nyílt forráskódú Home Assistant-integráció</span></div>
+  <h1 data-hu="Tudd, mi van a fagyasztóidban." data-en="Know what's in your freezers.">Tudd, mi van a fagyasztóidban.</h1>
+  <p class="lead" data-hu="Tartsd egy helyen a fagyasztóid készletét, kövesd a készletmozgásokat, és találd meg gyorsan, amit keresel – közvetlenül a Home Assistantban." data-en="Keep your freezer inventory in one place, track stock movements, and quickly find what you're looking for – directly in Home Assistant.">Tartsd egy helyen a fagyasztóid készletét, kövesd a készletmozgásokat, és találd meg gyorsan, amit keresel – közvetlenül a Home Assistantban.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/Duda-rgb/Freezer_Inventory_Manager#install-from-home-assistant-marketplace" data-hu="Telepítési útmutató ↗" data-en="Installation guide ↗">Telepítési útmutató ↗</a>
+    <a class="btn secondary" href="https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases" data-hu="Kiadások és letöltés ↗" data-en="Releases and downloads ↗">Kiadások és letöltés ↗</a>
+  </div>
+  <div class="note" data-hu="Ingyenes és nyílt forráskódú · Home Assistant 2026.11 vagy újabb" data-en="Free and open source · Home Assistant 2026.11 or newer">Ingyenes és nyílt forráskódú · Home Assistant 2026.11 vagy újabb</div>
+  <div class="preview"><img src="freezer-inventory-preview.svg" alt="A Freezer Inventory Manager Home Assistant-felületének előnézete"></div>
+</div></section>
+<section id="features"><div class="wrap">
+  <div class="section-head"><h2 data-hu="Minden fagyasztó, egy átlátható készletben." data-en="Every freezer, one clear inventory.">Minden fagyasztó, egy átlátható készletben.</h2><p data-hu="A mindennapi készletkezeléshez szükséges funkciók, felesleges külső szolgáltatások nélkül." data-en="The everyday inventory tools you need, without unnecessary external services.">A mindennapi készletkezeléshez szükséges funkciók, felesleges külső szolgáltatások nélkül.</p></div>
+  <div class="grid">
+    <article class="feature"><div class="ico">▤</div><h3 data-hu="Több fagyasztó" data-en="Multiple freezers">Több fagyasztó</h3><p data-hu="Adj saját nevet a fagyasztóidnak, és kezeld külön a bennük tárolt termékeket." data-en="Give your freezers custom names and manage the products stored in each one separately.">Adj saját nevet a fagyasztóidnak, és kezeld külön a bennük tárolt termékeket.</p></article>
+    <article class="feature"><div class="ico">⌕</div><h3 data-hu="Gyors keresés és szűrés" data-en="Quick search and filters">Gyors keresés és szűrés</h3><p data-hu="Keress terméknév vagy kategória alapján, és emeld ki a lejárt tételeket." data-en="Search by product name or category and highlight expired items.">Keress terméknév vagy kategória alapján, és emeld ki a lejárt tételeket.</p></article>
+    <article class="feature"><div class="ico">↕</div><h3 data-hu="Készletmozgási napló" data-en="Stock movement history">Készletmozgási napló</h3><p data-hu="Rögzíts részleges vagy teljes kivételt, és kövesd vissza a készletváltozásokat." data-en="Record partial or full withdrawals and review inventory changes.">Rögzíts részleges vagy teljes kivételt, és kövesd vissza a készletváltozásokat.</p></article>
+    <article class="feature"><div class="ico">▦</div><h3 data-hu="Szekciók és tárolóhelyek" data-en="Sections and storage locations">Szekciók és tárolóhelyek</h3><p data-hu="Rendszerezd a termékeket polcok, rekeszek vagy fiókok szerint." data-en="Organize products by shelves, compartments, or drawers.">Rendszerezd a termékeket polcok, rekeszek vagy fiókok szerint.</p></article>
+    <article class="feature"><div class="ico">⇩</div><h3 data-hu="Mentés és visszaállítás" data-en="Backup and restore">Mentés és visszaállítás</h3><p data-hu="Exportáld a készletedet JSON-fájlba, és állítsd vissza ellenőrzött mentésből." data-en="Export your inventory to JSON and restore it from a validated backup.">Exportáld a készletedet JSON-fájlba, és állítsd vissza ellenőrzött mentésből.</p></article>
+    <article class="feature"><div class="ico">✦</div><h3 data-hu="Opcionális AI-receptek" data-en="Optional AI recipes">Opcionális AI-receptek</h3><p data-hu="Kérj Gemini-receptötleteket a meglévő készletedből, kizárólag kézi indítással." data-en="Ask Gemini for recipe ideas based on your current stock, triggered manually only.">Kérj Gemini-receptötleteket a meglévő készletedből, kizárólag kézi indítással.</p></article>
+  </div>
+</div></section>
+<section id="privacy"><div class="wrap split">
+  <div><div class="eyebrow" data-hu="Helyi adattárolás" data-en="Local data storage">Helyi adattárolás</div><h2 data-hu="A készletadat a saját Home Assistantodban marad." data-en="Your inventory stays in your own Home Assistant.">A készletadat a saját Home Assistantodban marad.</h2><p class="lead" style="font-size:17px" data-hu="A Freezer Inventory Manager normál használat közben nem küldi külső szolgáltatásnak a készletadataidat. Nincs külön felhőfiók vagy külső adatbázis." data-en="During normal use, Freezer Inventory Manager does not send your inventory to external services. There is no separate cloud account or external database.">A Freezer Inventory Manager normál használat közben nem küldi külső szolgáltatásnak a készletadataidat. Nincs külön felhőfiók vagy külső adatbázis.</p></div>
+  <div class="privacy"><h3 data-hu="Adatkezelés röviden" data-en="Privacy at a glance">Adatkezelés röviden</h3><ul>
+    <li data-hu="A készlet a Home Assistant helyi tárhelyén tárolódik." data-en="Inventory is stored in Home Assistant's local storage.">A készlet a Home Assistant helyi tárhelyén tárolódik.</li>
+    <li data-hu="Az API-végpontok Home Assistant-hitelesítést igényelnek." data-en="API endpoints require Home Assistant authentication.">Az API-végpontok Home Assistant-hitelesítést igényelnek.</li>
+    <li data-hu="A Gemini csak a receptgenerálás kézi indításakor kap készletadatokat." data-en="Gemini receives inventory details only when recipe generation is manually requested.">A Gemini csak a receptgenerálás kézi indításakor kap készletadatokat.</li>
+    <li data-hu="A Gemini API-kulcsot a backend használja; a böngésző nem kapja meg." data-en="The Gemini API key is used by the backend and is never sent to the browser.">A Gemini API-kulcsot a backend használja; a böngésző nem kapja meg.</li>
+  </ul><div class="callout" data-hu="Az AI-receptfunkció opcionális. A Gemini használatához saját Google API-kulcs szükséges, és a receptkéréskor a készlettételek releváns adatai eljutnak a Google Gemini API-hoz." data-en="The AI recipe feature is optional. It requires your own Google API key; relevant inventory details are sent to the Google Gemini API when you request recipes.">Az AI-receptfunkció opcionális. A Gemini használatához saját Google API-kulcs szükséges, és a receptkéréskor a készlettételek releváns adatai eljutnak a Google Gemini API-hoz.</div></div>
+</div></section>
+<section id="install"><div class="wrap">
+  <div class="section-head"><h2 data-hu="Telepítés néhány lépésben." data-en="Install in a few steps.">Telepítés néhány lépésben.</h2><p data-hu="A beépített Home Assistant Marketplace használatához Home Assistant 2026.11 vagy újabb verzió szükséges." data-en="Home Assistant 2026.11 or newer is required to use the built-in Home Assistant Marketplace.">A beépített Home Assistant Marketplace használatához Home Assistant 2026.11 vagy újabb verzió szükséges.</p></div>
+  <div class="steps">
+    <article class="step"><h3 data-hu="Nyisd meg a Marketplace-et" data-en="Open the Marketplace">Nyisd meg a Marketplace-et</h3><p data-hu="A Home Assistantban válaszd a Beállítások → Marketplace menüpontot." data-en="In Home Assistant, go to Settings → Marketplace.">A Home Assistantban válaszd a Beállítások → Marketplace menüpontot.</p></article>
+    <article class="step"><h3 data-hu="Add hozzá a repót" data-en="Add the repository">Add hozzá a repót</h3><p data-hu="Válaszd az Add from link lehetőséget, majd illeszd be a projekt GitHub-címét." data-en="Choose Add from link and paste the project's GitHub URL.">Válaszd az Add from link lehetőséget, majd illeszd be a projekt GitHub-címét.</p></article>
+    <article class="step"><h3 data-hu="Telepítsd az integrációt" data-en="Install the integration">Telepítsd az integrációt</h3><p data-hu="Telepítés után add hozzá a Freezer Inventory Manager integrációt az Eszközök és szolgáltatások oldalon." data-en="After installation, add Freezer Inventory Manager from the Devices & services page.">Telepítés után add hozzá a Freezer Inventory Manager integrációt az Eszközök és szolgáltatások oldalon.</p></article>
+  </div>
+  <div class="actions"><a class="btn primary" href="https://github.com/Duda-rgb/Freezer_Inventory_Manager#install-from-home-assistant-marketplace" data-hu="Részletes telepítési útmutató ↗" data-en="Full installation instructions ↗">Részletes telepítési útmutató ↗</a></div>
+</div></section>
+<section><div class="wrap">
+  <div class="section-head"><h2 data-hu="Gyakori kérdések" data-en="Frequently asked questions">Gyakori kérdések</h2></div>
+  <div class="faq">
+    <article><h3 data-hu="Ingyenes a Freezer Inventory Manager?" data-en="Is Freezer Inventory Manager free?">Ingyenes a Freezer Inventory Manager?</h3><p data-hu="Igen. A jelenlegi Home Assistant-integráció ingyenes és MIT licenc alatt érhető el." data-en="Yes. The current Home Assistant integration is free and released under the MIT license.">Igen. A jelenlegi Home Assistant-integráció ingyenes és MIT licenc alatt érhető el.</p></article>
+    <article><h3 data-hu="Szükséges a Gemini használata?" data-en="Do I need Gemini?">Szükséges a Gemini használata?</h3><p data-hu="Nem. Az AI-receptajánló opcionális; a készletkezelés nélküle is használható." data-en="No. AI recipe suggestions are optional; inventory management works without them.">Nem. Az AI-receptajánló opcionális; a készletkezelés nélküle is használható.</p></article>
+    <article><h3 data-hu="Hol tárolódnak az adatok?" data-en="Where is the data stored?">Hol tárolódnak az adatok?</h3><p data-hu="A Home Assistant helyi, verziózott tárhelyén. A JSON-export külön mentési lehetőséget ad." data-en="In Home Assistant's local, versioned storage. JSON export provides an additional backup option.">A Home Assistant helyi, verziózott tárhelyén. A JSON-export külön mentési lehetőséget ad.</p></article>
+    <article><h3 data-hu="Hol jelezhetek hibát vagy kérhetek segítséget?" data-en="Where can I report an issue or ask for help?">Hol jelezhetek hibát vagy kérhetek segítséget?</h3><p data-hu="A GitHub-projekt Issues oldalán tudsz hibát jelenteni vagy fejlesztési javaslatot küldeni." data-en="Use the GitHub project's Issues page to report a bug or suggest an improvement.">A GitHub-projekt Issues oldalán tudsz hibát jelenteni vagy fejlesztési javaslatot küldeni.</p></article>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap foot"><span>© 2027 Freezer Inventory Manager · MIT License</span><span><a href="https://github.com/Duda-rgb/Freezer_Inventory_Manager">GitHub</a> · <a href="https://github.com/Duda-rgb/Freezer_Inventory_Manager/issues">Hibajelentés és visszajelzés</a> · <a href="https://github.com/Duda-rgb/Freezer_Inventory_Manager/blob/main/LICENSE">Licenc</a></span></div></footer>
+<script>
+(function(){
+  const button=document.getElementById('lang');
+  let lang='hu';
+  function setLang(next){
+    lang=next;
+    document.documentElement.lang=lang;
+    document.querySelectorAll('[data-hu][data-en]').forEach(el=>{el.textContent=el.getAttribute('data-'+lang)});
+    button.textContent=lang==='hu'?'EN':'HU';
+    button.setAttribute('aria-label',lang==='hu'?'Switch to English':'Váltás magyarra');
+    document.title=lang==='hu'?'Freezer Inventory Manager – Fagyasztókészlet a Home Assistantban':'Freezer Inventory Manager – Freezer inventory for Home Assistant';
+  }
+  button.addEventListener('click',()=>setLang(lang==='hu'?'en':'hu'));
+})();
+</script>
+</body>
+</html>
