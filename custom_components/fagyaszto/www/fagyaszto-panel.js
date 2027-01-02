@@ -212,15 +212,37 @@
       if (this.form) this.form.freezer_id = validCurrent;
     }
     updateStats() {
-      const active = this.items.filter(x => Number(x.qty) > 0);
-      const total = active.reduce((sum, item) => sum + Number(item.qty), 0);
-      const expired = active.filter(item => item.bestBefore && item.bestBefore < today()).length;
-      const stats = this.shadowRoot.querySelectorAll(".stats .stat b");
-      if (stats.length === 3) {
-        stats[0].textContent = String(active.length);
-        stats[1].textContent = total.toLocaleString("hu-HU");
-        stats[2].textContent = String(expired);
+      const active = this.items.filter(item => Number(item.qty) > 0);
+      const totals = new Map();
+      for (const item of active) {
+        const unit = String(item.unit || "").trim();
+        if (!unit) continue;
+        totals.set(unit, (totals.get(unit) || 0) + Number(item.qty));
       }
+      const expired = active.filter(item => item.bestBefore && item.bestBefore < today()).length;
+      const root = this.shadowRoot.querySelector(".stats");
+      if (!root) return;
+
+      const addStat = (value, label) => {
+        const card = document.createElement("div");
+        card.className = "stat";
+        const amount = document.createElement("b");
+        amount.textContent = value;
+        const caption = document.createElement("span");
+        caption.className = "muted";
+        caption.textContent = label;
+        card.append(amount, caption);
+        root.append(card);
+      };
+
+      root.replaceChildren();
+      addStat(String(active.length), "Aktív termék");
+      for (const unit of units) {
+        if (totals.has(unit)) {
+          addStat(totals.get(unit).toLocaleString("hu-HU", {maximumFractionDigits: 3}), "Összes " + unit);
+        }
+      }
+      addStat(String(expired), "Lejárt tétel");
     }
     captureForm(event) {
       const form = this.shadowRoot.querySelector("#form");
@@ -256,16 +278,13 @@
       // A new form is created only after an explicit save/edit/cancel action.
       this.formInteractionStarted = false;
       const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-      const active = this.items.filter(x => Number(x.qty) > 0);
-      const total = active.reduce((s,x) => s + Number(x.qty), 0);
-      const old = active.filter(x => x.bestBefore && x.bestBefore < today()).length;
       this.shadowRoot.innerHTML = `
         <style>
           :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Roboto,Arial,sans-serif)}
           *{box-sizing:border-box}.wrap{max-width:1100px;margin:auto;padding:22px 16px 48px}
           header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
           h1{font-size:28px;margin:0}.muted{color:var(--secondary-text-color);font-size:13px}.hero{width:100%;height:clamp(145px,20vw,220px);object-fit:cover;object-position:center 52%;display:block;border-radius:16px;margin:18px 0 20px;border:1px solid var(--divider-color)}
-          .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+          .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:18px 0}
           .stat,.panel,.item{background:var(--ha-card-background,var(--card-background-color));border:1px solid var(--divider-color);border-radius:14px}
           .stat{padding:14px}.stat b{display:block;font-size:23px;color:var(--primary-color)}
           .layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start}
@@ -289,12 +308,8 @@
           @media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.wrap{padding:16px 12px 32px}}
         </style>
         <main class="wrap">
-          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.7.1" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
-          <section class="stats">
-            <div class="stat"><b>${active.length}</b><span class="muted">Aktív termék</span></div>
-            <div class="stat"><b>${esc(total.toLocaleString("hu-HU"))}</b><span class="muted">Összes mennyiség</span></div>
-            <div class="stat"><b>${old}</b><span class="muted">Lejárt tétel</span></div>
-          </section>
+          <header><div><h1>Freezer Inventory Manager</h1><div class="muted">Helyi fagyasztókészlet · Home Assistant</div></div><div class="muted">${this.busy?"Mentés…":"Szinkronizálva"}</div></header><img class="hero" src="/fagyaszto/freezer-inventory-hero.svg?v=1.7.2" alt="Fagyasztó készletkezelő illusztráció" loading="eager">
+          <section class="stats" aria-label="Készletösszesítés"></section>
           ${this.error?'<div class="error">'+esc(this.error)+'</div>':""}
           <section class="layout">
             <form class="panel" id="form">
@@ -357,7 +372,7 @@
       $("#export").addEventListener("click", () => this.exportData());
       $("#import").addEventListener("click", () => $("#file").click());
       $("#file").addEventListener("change", e => this.importData(e));
-      this.renderList(); this.renderShoppingList(); this.renderLog(); this.renderRecipes();
+      this.updateStats(); this.renderList(); this.renderShoppingList(); this.renderLog(); this.renderRecipes();
     }
     renderRecipes() {
       const root = this.shadowRoot.querySelector("#recipeResults");

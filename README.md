@@ -16,7 +16,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.7.1.** Strengthens release version tracking: automated tests now verify the CHANGELOG heading and both README release labels against the canonical `VERSION` file, in addition to the integration manifest and frontend asset version. See the [1.7.1 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.1).
+**Latest release: 1.7.2.** Inventory totals are now split by unit (kg, g, pieces, packs, litres, servings); only units with items in stock are shown. Different units are never added together. See the [1.7.2 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.2).
 
 ## Features
 
@@ -144,9 +144,9 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.7.1
+### Legfrissebb kiadás: 1.7.2
 
-A verziókövetés automatikus ellenőrzése már a CHANGELOG és a README magyar és angol verziójelölését is összeveti a központi VERSION fájllal.
+A készletösszesítés külön mutatja az aktív termékek mennyiségét mértékegységenként (kg, g, db, csomag, liter, adag). Csak a ténylegesen használt, pozitív készlettel rendelkező egységek jelennek meg; különböző mértékegységek nem adódnak össze. A verziókövetés automatikus ellenőrzése a CHANGELOG és a README magyar és angol verziójelölését is összeveti a központi VERSION fájllal.
 
 Az 1.7.0 verzióban megjelent a termékek gyors újbóli felvétele, a legfeljebb két hiányzó hozzávalóval is működő receptajánló és a közös, helyben tárolt bevásárlólista. A részletes változáslista a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
 
