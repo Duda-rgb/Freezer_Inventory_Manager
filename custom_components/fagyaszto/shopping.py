@@ -61,7 +61,7 @@ class ShoppingListView(HomeAssistantView):
 class ShoppingListItemView(HomeAssistantView):
     """Mark a shopping-list entry as purchased or remove it."""
 
-    url = f"{API_BASE}/shopping-list/{item_id}"
+    url = f"{API_BASE}/shopping-list/{{item_id}}"
     name = "api:fagyaszto:shopping-list-item"
     requires_auth = True
 
