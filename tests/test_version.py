@@ -15,3 +15,16 @@ def test_release_version_is_consistent():
     assert re.search(rf'^PANEL_VERSION = "{re.escape(VERSION)}"$', constants, re.MULTILINE)
     assert manifest["version"] == VERSION
     assert f'v={VERSION}' in panel
+
+
+def test_changelog_starts_with_current_release_version():
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    first_heading = re.search(r"^## (.+)$", changelog, re.MULTILINE)
+    assert first_heading is not None
+    assert first_heading.group(1).strip() == VERSION
+
+
+def test_readme_latest_release_matches_current_version():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"Latest release: {VERSION}" in readme
+    assert f"Legfrissebb kiadás: {VERSION}" in readme
