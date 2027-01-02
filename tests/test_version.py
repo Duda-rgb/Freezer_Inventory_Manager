@@ -30,10 +30,17 @@ def test_premium_call_api_uses_relative_path():
     assert 'this.hass.callApi("GET", "fagyaszto_premium/license")' in panel
     assert 'callApi("GET", "/api/fagyaszto_premium/' not in panel
 
-def test_readme_latest_release_matches_current_version():
+def test_readme_distinguishes_published_release_from_development_version():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert f"Latest release: {VERSION}." in readme
-    assert f"Legfrissebb kiadás: {VERSION}" in readme
+    published = re.search(r"Latest published release: (\\d+\\.\\d+\\.\\d+)\\.", readme)
+    assert published is not None
+    published_version = tuple(map(int, published.group(1).split(".")))
+    current_version = tuple(map(int, VERSION.split(".")))
+    assert published_version <= current_version
+    assert f"Legfrissebb közzétett kiadás: {published.group(1)}" in readme
+    if published_version < current_version:
+        assert f"Version {VERSION} is currently on the `main` branch" in readme
+        assert "has not yet been published as a GitHub Release" in readme
 
 
 def test_premium_startup_failure_is_retried():
