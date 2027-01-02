@@ -16,7 +16,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.6.7.** Added safe rename and deletion controls for freezers and sections. Deleting a section keeps its products and clears only their section assignment; deleting a freezer moves its products to a freezer selected by the user. See the [1.6.7 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.7) for the complete change list.
+**Latest release: 1.7.0.** Adds one-click product re-add, flexible Gemini recipe suggestions with up to two missing ingredients, and a shared Home Assistant shopping list. See the [1.7.0 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.0) for the complete change list.
 
 ## Features
 
@@ -144,13 +144,13 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Előkészített következő verzió: 1.7.0
+### Legfrissebb kiadás: 1.7.0
 
 Az 1.7.0 verzióban megjelent a termékek gyors újbóli felvétele, a legfeljebb két hiányzó hozzávalóval is működő receptajánló és a közös, helyben tárolt bevásárlólista. A részletes változáslista a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
 
 ### Korábbi kiadás: 1.6.7
 
-A fagyasztók és a szekciók átnevezhetők és törölhetők. A szekció törlésekor a termékek a fagyasztóban maradnak, csak a szekció-hozzárendelésük szűnik meg. Nem üres fagyasztó törlésekor a felhasználó választ célfagyasztót; a termékek oda kerülnek át, készletveszteség nélkül. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [legfrissebb 1.6.7-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.7).
+A fagyasztók és a szekciók átnevezhetők és törölhetők. A szekció törlésekor a termékek a fagyasztóban maradnak, csak a szekció-hozzárendelésük szűnik meg. Nem üres fagyasztó törlésekor a felhasználó választ célfagyasztót; a termékek oda kerülnek át, készletveszteség nélkül. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [korábbi 1.6.7-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.7).
 
 ### Verzióváltozások – legutóbbi kiadások
 
