@@ -331,8 +331,9 @@ class FagyasztoRecipesView(HomeAssistantView):
                 "parts": [{
                     "text": (
                         "Te egy precíz, magyar nyelvű szakács és recepttervező vagy. "
-                        "A felhasználó szigorú készletalapú, EXACT receptmódot választott. "
-                        "Soha ne találj ki vagy feltételezz hiányzó hozzávalót."
+                        "A felhasználó készletalapú, rugalmas receptmódot választott. "
+                        "Legfeljebb két hiányzó összetevő engedélyezett, ezeket pontosan "
+                        "sorold fel, és ne feltételezz kamra-alapanyagokat."
                     )
                 }]
             },
