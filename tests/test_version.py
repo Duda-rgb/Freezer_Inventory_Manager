@@ -24,6 +24,12 @@ def test_changelog_starts_with_current_release_version():
     assert first_heading.group(1).strip() == VERSION
 
 
+
+def test_premium_call_api_uses_relative_path():
+    panel = (ROOT / "custom_components/fagyaszto/www/fagyaszto-panel.js").read_text(encoding="utf-8")
+    assert 'this.hass.callApi("GET", "fagyaszto_premium/license")' in panel
+    assert 'callApi("GET", "/api/fagyaszto_premium/' not in panel
+
 def test_readme_latest_release_matches_current_version():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"Latest release: {VERSION}." in readme
