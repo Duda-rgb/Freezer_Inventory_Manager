@@ -25,7 +25,7 @@ Published versions and release notes are available on the [GitHub Releases page]
 - Create, rename, and delete freezer locations with your own names; when deleting a non-empty freezer, move its products to another selected freezer without losing stock.
 - Each inventory item displays its freezer and section names; sections can be named freely, renamed, and deleted. Deleting a section keeps its products and removes only the section assignment.
 - Existing inventory is preserved during migration. Legacy default locations are hidden and their products are assigned to the first user-named freezer.
-- Track quantity, unit, optional package/net-weight declaration, storage date, best-before date, and category.
+- Track quantity, unit, optional package/net-weight declaration and barcode, storage date, best-before date, and category.
 - Record partial or full withdrawals; the server rejects quantities larger than the current stock.
 - Search and filter the inventory.
 - Highlight expired items.
@@ -41,7 +41,7 @@ Published versions and release notes are available on the [GitHub Releases page]
 
 ## Data and security
 
-The integration stores inventory, optional package declarations, and the shared shopping list in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. Inventory data is not sent anywhere during normal use. Only when the user explicitly presses **Generate recipes** does the integration send active stock item names, quantities, units, categories, and freezer names to the Google Gemini API. The movement log and item identifiers are not sent. The Gemini API key is stored in the Home Assistant config-entry options and is used only by the backend; it is never exposed to the browser. The key is masked in the options form, but the integration does not provide application-level encryption for Home Assistant's local config-entry storage.
+The integration stores inventory, optional package declarations, barcodes, and the shared shopping list in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. Inventory data is not sent anywhere during normal use. Only when the user explicitly presses **Generate recipes** does the integration send active stock item names, quantities, units, categories, and freezer names to the Google Gemini API. The movement log and item identifiers are not sent. The Gemini API key is stored in the Home Assistant config-entry options and is used only by the backend; it is never exposed to the browser. The key is masked in the options form, but the integration does not provide application-level encryption for Home Assistant's local config-entry storage.
 
 The repository must be public for installation as a custom Marketplace repository. This exposes the source code, not the contents of your freezer. The Marketplace's GitHub connection reads the public repository; it does not receive access to the Home Assistant inventory.
 
