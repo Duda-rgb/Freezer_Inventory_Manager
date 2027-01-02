@@ -16,7 +16,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.7.4.** This release fixes Premium startup timing: the base panel retries the embedded extension when Home Assistant loads the panel before the Premium API is ready, and only marks Premium as attached after its controls are actually mounted. Inventory totals are now split by unit (kg, g, pieces, packs, litres, servings); only units with items in stock are shown. Different units are never added together. See the [1.7.3 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.3).
+**Latest release: 1.7.5.** Fixes the Premium license-check API path. Home Assistant `hass.callApi()` adds the `/api/` prefix automatically, so the panel now passes only `fagyaszto_premium/license` and no longer requests the invalid duplicated `/api//api/...` URL. The frontend cache version is updated so browsers load the corrected code. See the [1.7.5 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.5).
 
 ## Features
 
@@ -144,9 +144,9 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.7.4
+### Legfrissebb kiadás: 1.7.5
 
-A készletösszesítés külön mutatja az aktív termékek mennyiségét mértékegységenként (kg, g, db, csomag, liter, adag). Csak a ténylegesen használt, pozitív készlettel rendelkező egységek jelennek meg; különböző mértékegységek nem adódnak össze. A verziókövetés automatikus ellenőrzése a CHANGELOG és a README magyar és angol verziójelölését is összeveti a központi VERSION fájllal.
+Javítva a Premium licencellenőrzés hibás API-útvonala. A Home Assistant `hass.callApi()` automatikusan hozzáadja az `/api/` előtagot, ezért a panel mostantól csak a `fagyaszto_premium/license` relatív útvonalat használja. A frontend gyorsítótár-verziója 1.7.5-re frissült. A korábbi készletösszesítési és Premium-betöltési javítások változatlanul érvényesek.
 
 Az 1.7.0 verzióban megjelent a termékek gyors újbóli felvétele, a legfeljebb két hiányzó hozzávalóval is működő receptajánló és a közös, helyben tárolt bevásárlólista. A részletes változáslista a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
 
