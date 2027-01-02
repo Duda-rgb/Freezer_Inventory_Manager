@@ -26,8 +26,8 @@ def test_changelog_starts_with_current_release_version():
 
 def test_readme_latest_release_matches_current_version():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert f"Next release candidate: {VERSION} (not published yet)." in readme
-    assert f"Következő kiadás: {VERSION} (még nincs közzétéve)" in readme
+    assert f"Latest release: {VERSION}." in readme
+    assert f"Legfrissebb kiadás: {VERSION}" in readme
 
 
 def test_premium_startup_failure_is_retried():
