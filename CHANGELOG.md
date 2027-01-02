@@ -1,7 +1,5 @@
 ## 1.7.3
 
-*Előkészítés alatt; GitHub Release még nem készült.*
-
 ### Hozzáadva
 - Opcionális kiszerelési / nettó tömeg mező a termékadatokhoz (például 450 g), a készleten lévő csomagok számától elkülönítve.
 - Opcionális vonalkód tárolása a terméktételhez; a korábban beolvasott termékek később saját készletadatbázisból is felismerhetők.
