@@ -16,7 +16,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.7.0.** Adds one-click product re-add, flexible Gemini recipe suggestions with up to two missing ingredients, and a shared Home Assistant shopping list. See the [1.7.0 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.0) for the complete change list.
+**Latest release: 1.7.1.** Strengthens release version tracking: automated tests now verify the CHANGELOG heading and both README release labels against the canonical `VERSION` file, in addition to the integration manifest and frontend asset version. See the [1.7.1 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.1).
 
 ## Features
 
@@ -101,7 +101,7 @@ Example:
 
 ## Development checks
 
-The repository runs Home Assistant `hassfest`, Marketplace validation, unit tests, version-consistency checks, and a frontend JavaScript syntax check on pushes and pull requests. Regression tests cover safe freezer and section deletion without inventory loss. The release version is recorded in the root `VERSION` file and must match the integration manifest, Python panel version, and frontend asset cache version. The integration also uses a versioned static asset URL to avoid stale browser caches after updates.
+The repository runs Home Assistant `hassfest`, Marketplace validation, unit tests, version-consistency checks (including CHANGELOG and README), and a frontend JavaScript syntax check on pushes and pull requests. Regression tests cover safe freezer and section deletion without inventory loss. The release version is recorded in the root `VERSION` file and must match the first `CHANGELOG.md` heading, both README latest-release labels, the integration manifest, Python panel version, and frontend asset cache version. Update all of these together for every release. The integration also uses a versioned static asset URL to avoid stale browser caches after updates.
 
 ---
 
@@ -144,7 +144,9 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.7.0
+### Legfrissebb kiadás: 1.7.1
+
+A verziókövetés automatikus ellenőrzése már a CHANGELOG és a README magyar és angol verziójelölését is összeveti a központi VERSION fájllal.
 
 Az 1.7.0 verzióban megjelent a termékek gyors újbóli felvétele, a legfeljebb két hiányzó hozzávalóval is működő receptajánló és a közös, helyben tárolt bevásárlólista. A részletes változáslista a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
 
