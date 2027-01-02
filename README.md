@@ -16,7 +16,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Latest release: 1.7.5.** Fixes the Premium license-check API path. Home Assistant `hass.callApi()` adds the `/api/` prefix automatically, so the panel now passes only `fagyaszto_premium/license` and no longer requests the invalid duplicated `/api//api/...` URL. The frontend cache version is updated so browsers load the corrected code. See the [1.7.5 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.5).
+**Latest published release: 1.7.4.** Version 1.7.5 is currently on the `main` branch and has passed the unit tests and Home Assistant `hassfest` validation, but it has not yet been published as a GitHub Release. Version 1.7.5 fixes the Premium license-check API path: Home Assistant `hass.callApi()` adds the `/api/` prefix automatically, so the panel passes only `fagyaszto_premium/license` and no longer requests the invalid duplicated `/api//api/...` URL. The frontend cache version is updated so browsers load the corrected code. Release notes will be linked here after publication.
 
 ## Features
 
