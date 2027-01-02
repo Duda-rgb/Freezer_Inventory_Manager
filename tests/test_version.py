@@ -32,7 +32,7 @@ def test_premium_call_api_uses_relative_path():
 
 def test_readme_distinguishes_published_release_from_development_version():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    published = re.search(r"Latest published release: (\\d+\\.\\d+\\.\\d+)\\.", readme)
+    published = re.search(r"Latest published release: (\d+\.\d+\.\d+)\.", readme)
     assert published is not None
     published_version = tuple(map(int, published.group(1).split(".")))
     current_version = tuple(map(int, VERSION.split(".")))
