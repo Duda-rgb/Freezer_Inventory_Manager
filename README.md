@@ -1,5 +1,7 @@
 # Freezer Inventory Manager
 
+🌐 **[Projekt weboldala – Freezer Inventory Manager](https://duda-rgb.github.io/Freezer_Inventory_Manager/)**
+
 A small, self-contained freezer inventory manager for Home Assistant. The interface is added to the Home Assistant sidebar. Inventory data is stored locally by Home Assistant; GitHub is used only to distribute the integration's source code.
 
 [Magyar leírás](#magyar-leírás)
