@@ -1,3 +1,13 @@
+## 1.7.5
+
+### Javítva
+- Javítva a Premium licencellenőrzés API-útvonala: a Home Assistant `hass.callApi()` függvénye automatikusan hozzáadja az `/api/` előtagot, ezért a panel mostantól csak az útvonal relatív részét adja át.
+- A Premium licencellenőrzése így a helyes `/api/fagyaszto_premium/license` címet hívja meg, nem a hibás, duplán előtagolt `/api//api/...` útvonalat.
+- A frontend gyorsítótár-verziója 1.7.5-re emelkedett, hogy a böngészők biztosan az új javított panelkódot töltsék be.
+
+### Frissítés után
+- Frissítsd az integráció fájljait, majd indítsd újra a Home Assistantot. A meglévő készletadatok és a Premium licencbeállításai változatlanul megmaradnak.
+
 ## 1.7.4
 
 ### Javítva
