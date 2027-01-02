@@ -144,9 +144,9 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.7.5
+### Legfrissebb közzétett kiadás: 1.7.4
 
-Javítva a Premium licencellenőrzés hibás API-útvonala. A Home Assistant `hass.callApi()` automatikusan hozzáadja az `/api/` előtagot, ezért a panel mostantól csak a `fagyaszto_premium/license` relatív útvonalat használja. A frontend gyorsítótár-verziója 1.7.5-re frissült. A korábbi készletösszesítési és Premium-betöltési javítások változatlanul érvényesek.
+Az 1.7.5 verzió jelenleg a `main` fejlesztői ágon található, de még nem jelent meg GitHub Release-ként, ezért a Home Assistant Marketplace-ben sem jelenik meg frissítésként. A kiadásra szánt változat javítja a Premium licencellenőrzés hibás API-útvonalát: a Home Assistant `hass.callApi()` automatikusan hozzáadja az `/api/` előtagot, ezért a panel csak a `fagyaszto_premium/license` relatív útvonalat használja. A frontend gyorsítótár-verziója is frissült.
 
 Az 1.7.0 verzióban megjelent a termékek gyors újbóli felvétele, a legfeljebb két hiányzó hozzávalóval is működő receptajánló és a közös, helyben tárolt bevásárlólista. A részletes változáslista a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
 
