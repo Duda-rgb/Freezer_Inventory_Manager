@@ -1,3 +1,11 @@
+## 1.7.2
+
+### Módosítva
+- Az összesített készletmennyiség megszűnt egyetlen, félrevezető számként megjelenni.
+- A készletösszesítés külön mutatja az aktív termékek mennyiségét mértékegységenként (csomag, db, kg, g, liter, adag).
+- Csak azok a mértékegységek jelennek meg, amelyekhez van pozitív készletmennyiségű termék; az üres egységkártyák automatikusan eltűnnek.
+- A mennyiségek nem kerülnek különböző mértékegységek között összeadásra.
+
 ## 1.7.1
 
 ### Verziókövetés
