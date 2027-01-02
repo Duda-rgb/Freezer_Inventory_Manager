@@ -1,3 +1,11 @@
+## 1.7.1
+
+### Verziókövetés
+- A kiadás verziója továbbra is a gyökérkönyvtárban található `VERSION` fájlban az egyetlen kanonikus verziószám.
+- A verziókonzisztencia-ellenőrzés most már a `CHANGELOG.md` első verziófejlécét és a README magyar és angol „legfrissebb kiadás” jelölését is összeveti a `VERSION` értékével.
+- A teszt hibával leáll, ha a verziószám eltér a CHANGELOG-ban, a README-ben, a Home Assistant manifestben, a panel Python-konstansában vagy a frontend gyorsítótár-verziójában.
+- A README kiadási útmutatója rögzíti, hogy minden új kiadásnál a verziószámot, a változásnaplót, a README-t és a GitHub Release-t együtt kell frissíteni.
+
 ## 1.7.0
 
 ### Hozzáadva
