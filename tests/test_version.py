@@ -26,5 +26,5 @@ def test_changelog_starts_with_current_release_version():
 
 def test_readme_latest_release_matches_current_version():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert f"Next release candidate: {VERSION}" in readme
-    assert f"Következő kiadás: {VERSION}" in readme
+    assert f"Latest release: {VERSION}" in readme
+    assert f"Legfrissebb kiadás: {VERSION}" in readme
