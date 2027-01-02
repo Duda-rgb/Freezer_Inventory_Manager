@@ -119,6 +119,9 @@
               document.head.appendChild(script);
             });
           }
+          if (!this.shadowRoot.querySelector("#form")) {
+            await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+          }
           window.FagyasztoPremiumEnhancer?.attach(this, entitlement);
         } catch (_) {
           this.premiumUnavailable = true;
