@@ -19,7 +19,7 @@ class InventoryStore:
     def __init__(self, hass: HomeAssistant) -> None:
         self._store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._lock = asyncio.Lock()
-        self._data: dict[str, Any] = {"schema_version": 2, "freezers": [], "items": [], "log": [], "updated_at": None}
+        self._data: dict[str, Any] = {"schema_version": 2, "freezers": [], "items": [], "log": [], "shopping_list": [], "updated_at": None}
 
     async def async_load(self) -> None:
         """Load data and preserve old stock without exposing default locations."""
@@ -28,6 +28,8 @@ class InventoryStore:
             return
         if (not isinstance(loaded, dict) or not isinstance(loaded.get("items"), list)
                 or not isinstance(loaded.get("log", []), list)
+                or not isinstance(loaded.get("shopping_list", []), list)
+                or len(loaded.get("shopping_list", [])) > 200
                 or len(loaded.get("items", [])) > 10000 or len(loaded.get("log", [])) > 5000):
             raise HomeAssistantError("A Freezer Inventory Manager tárolt adatai hibásak; az eredeti fájl megőrzése érdekében a betöltés leállt.")
         for item in loaded["items"]:
@@ -65,7 +67,7 @@ class InventoryStore:
             for item in loaded["items"]:
                 if item.get("freezer_id") in legacy_ids: item["freezer_id"] = target_id
             freezers = custom
-        self._data = {"schema_version": 2, "freezers": freezers, "items": loaded["items"], "log": loaded.get("log", [])[-5000:], "updated_at": loaded.get("updated_at")}
+        self._data = {"schema_version": 2, "freezers": freezers, "items": loaded["items"], "log": loaded.get("log", [])[-5000:], "shopping_list": loaded.get("shopping_list", [])[-200:], "updated_at": loaded.get("updated_at")}
 
     async def async_snapshot(self) -> dict[str, Any]:
         async with self._lock: return deepcopy(self._data)
@@ -75,6 +77,7 @@ class InventoryStore:
             candidate = deepcopy(data)
             candidate["schema_version"] = 2
             candidate["log"] = candidate.get("log", [])[-5000:]
+            candidate["shopping_list"] = candidate.get("shopping_list", [])[-200:]
             candidate["updated_at"] = utc_now()
             await self._store.async_save(candidate)
             self._data = candidate
