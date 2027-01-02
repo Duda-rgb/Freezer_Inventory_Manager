@@ -142,7 +142,11 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.6.7
+### Legfrissebb kiadás: 1.7.0
+
+Az 1.7.0 verzióban megjelent a termékek gyors újbóli felvétele, a legfeljebb két hiányzó hozzávalóval is működő receptajánló és a közös, helyben tárolt bevásárlólista. A részletes változáslista a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
+
+### Korábbi kiadás: 1.6.7
 
 A fagyasztók és a szekciók átnevezhetők és törölhetők. A szekció törlésekor a termékek a fagyasztóban maradnak, csak a szekció-hozzárendelésük szűnik meg. Nem üres fagyasztó törlésekor a felhasználó választ célfagyasztót; a termékek oda kerülnek át, készletveszteség nélkül. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [legfrissebb 1.6.7-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.7).
 
@@ -168,6 +172,7 @@ A teljes, kiadásonkénti változáslista a [CHANGELOG.md](https://github.com/Du
 - A termékek külön „Halak” kategóriába sorolhatók.
 - A több bejelentkezett Home Assistant-felhasználó által használt panelek 5 másodpercenként automatikusan frissítik a közös készlet- és szekcióadatokat; az aktív űrlapmezőket a háttérfrissítés nem írja felül.
 - Termékek felvétele, szerkesztése és törlése.
+- Egy meglévő termék egy gombnyomással újra felvehető az előtöltött adataival; a mennyiség és dátumok mentés előtt módosíthatók.
 - Saját nevű fagyasztók létrehozása, termékek hozzárendelése és készletszűrés fagyasztónként.
 - A készletlistában minden terméknél látható a fagyasztó és a szekció neve; szekció hiányában a „Nincs megadva” felirat jelenik meg.
 - A korábbi készletadatok megmaradnak; a régi alapértelmezett fagyasztók rejtve maradnak, termékeik az első saját nevű fagyasztóhoz kerülnek.
@@ -178,15 +183,16 @@ A teljes, kiadásonkénti változáslista a [CHANGELOG.md](https://github.com/Du
 - Készletmozgási napló, legfeljebb 5000 eseménnyel.
 - JSON-export és ellenőrzött visszatöltés.
 - Több, Home Assistantba bejelentkezett eszköz közös készletet lát.
-- Opcionális, kizárólag kézzel indítható Gemini AI receptajánló az összes fagyasztó aktív készlete alapján.
-- Szigorú szerveroldali ellenőrzés: hiányzó hozzávaló vagy elégtelen mennyiség esetén a recept nem jelenik meg.
+- Opcionális, kizárólag kézzel indítható Gemini AI receptajánló az összes fagyasztó aktív készlete alapján; legfeljebb két hiányzó hozzávalóval is ajánlhat receptet.
+- Közös, Home Assistant-helyi bevásárlólista, amelyen a hiányzó hozzávalók beszerzettként megjelölhetők vagy törölhetők.
+- Szerveroldali receptellenőrzés: legfeljebb két hiányzó vagy elégtelen mennyiségű hozzávalót enged, ezek pontos hiánya megjelenik és a közös bevásárlólistára kerül.
 - A receptkártyákon megjelennek a becsült energiaértékek adagonként és a teljes receptre, valamint a fehérje, szénhidrát, zsír és rost adagonként.
 - Átmeneti Gemini-túlterhelés vagy hálózati hiba esetén a rendszer legfeljebb két automatikus újrapróbálkozást végez. Nincs kalóriacél, étkezési napló vagy személyes táplálkozási profil.
 - Nincs külső adatbázis, felhőtárhely, segédentitás vagy `configuration.yaml`-módosítás; Gemini API-kulcs csak az opcionális receptfunkcióhoz szükséges.
 
 ### Adattárolás és biztonság
 
-A készlet a Home Assistant saját, verziózott `.storage` adattárolójába kerül: `/config/.storage/fagyaszto_inventory`. A böngésző `localStorage`-ot kizárólag a félbehagyott űrlap piszkozatának megőrzésére használja; a készletadatok továbbra is kizárólag a Home Assistant tárhelyére kerülnek. Minden API-végpont Home Assistant-hitelesítést követel. Normál használatkor a készletadatok nem hagyják el a Home Assistantot. Kizárólag a **Receptek generálása** gomb kézi megnyomásakor küldi el az integráció az aktív készlettételek nevét, mennyiségét, mértékegységét, kategóriáját és a fagyasztó nevét a Google Gemini API-nak. A készletmozgási napló és a termékazonosítók nem kerülnek továbbításra. A Gemini API-kulcs a Home Assistant integráció beállításai között tárolódik, és kizárólag a szerveroldali kód használja; a böngésző nem kapja meg. A beállítási felületen a kulcs maszkolt, de az integráció nem biztosít külön alkalmazásszintű titkosítást a Home Assistant helyi konfigurációs tárhelyén.
+A készlet és a közös bevásárlólista a Home Assistant saját, verziózott `.storage` adattárolójába kerül: `/config/.storage/fagyaszto_inventory`. A böngésző `localStorage`-ot kizárólag a félbehagyott űrlap piszkozatának megőrzésére használja; a készletadatok továbbra is kizárólag a Home Assistant tárhelyére kerülnek. Minden API-végpont Home Assistant-hitelesítést követel. Normál használatkor a készletadatok nem hagyják el a Home Assistantot. Kizárólag a **Receptek generálása** gomb kézi megnyomásakor küldi el az integráció az aktív készlettételek nevét, mennyiségét, mértékegységét, kategóriáját és a fagyasztó nevét a Google Gemini API-nak. A készletmozgási napló és a termékazonosítók nem kerülnek továbbításra. A Gemini API-kulcs a Home Assistant integráció beállításai között tárolódik, és kizárólag a szerveroldali kód használja; a böngésző nem kapja meg. A beállítási felületen a kulcs maszkolt, de az integráció nem biztosít külön alkalmazásszintű titkosítást a Home Assistant helyi konfigurációs tárhelyén.
 
 A Marketplace egyedi repozitóriumként nyilvános GitHub-tárolót igényel. Ez a program forráskódját teszi nyilvánossá, nem a fagyasztó tartalmát.
 
@@ -214,7 +220,7 @@ YAML-bejegyzés nem szükséges.
 
 ### Mentés és visszatöltés
 
-A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható mentés készíthető. A **Mentés visszatöltése** a kiválasztott fájl ellenőrzött tartalmával lecseréli a jelenlegi készletet és naplót. Az eredeti önálló HTML-alkalmazásból származó JSON-export (termékeket tartalmazó tömb) is visszatölthető.
+A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható mentés készíthető. A **Mentés visszatöltése** a kiválasztott fájl ellenőrzött tartalmával lecseréli a jelenlegi készletet, naplót és – ha a mentés tartalmazza – a bevásárlólistát. Az eredeti önálló HTML-alkalmazásból származó JSON-export (termékeket tartalmazó tömb) is visszatölthető.
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 
