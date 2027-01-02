@@ -21,6 +21,7 @@ Published versions and release notes are available on the [GitHub Releases page]
 ## Features
 
 - Add, edit, and delete products.
+- Re-add an existing product with one click: the new-item form is prefilled with its details and storage location; quantity and dates can be adjusted before saving.
 - Create, rename, and delete freezer locations with your own names; when deleting a non-empty freezer, move its products to another selected freezer without losing stock.
 - Each inventory item displays its freezer and section names; sections can be named freely, renamed, and deleted. Deleting a section keeps its products and removes only the section assignment.
 - Existing inventory is preserved during migration. Legacy default locations are hidden and their products are assigned to the first user-named freezer.
@@ -31,15 +32,16 @@ Published versions and release notes are available on the [GitHub Releases page]
 - Keep an inventory movement log (up to 5,000 events).
 - Export and restore a JSON backup.
 - Synchronize multiple signed-in Home Assistant clients through the Home Assistant API; open panels automatically refresh shared data every five seconds.
-- Optional, manually triggered Gemini AI recipe recommendations using all active freezer stock.
-- Strict server-side recipe validation rejects any recipe with a missing ingredient or insufficient quantity.
+- Optional, manually triggered Gemini AI recipe recommendations using all active freezer stock, including recipes with up to two missing ingredients.
+- A shared, Home Assistant-local shopping list where missing ingredients can be marked as purchased or deleted.
+- Server-side recipe validation allows up to two missing or insufficient ingredients, calculates the exact shortfall, and adds missing quantities to a shared shopping list.
 - Recipe cards show estimated kcal per serving and complete recipe, plus protein, carbohydrates, fat, and fiber per serving.
 - Temporary Gemini overload and network failures are retried automatically up to two times. No calorie goals, meal logs, or personal nutrition profiles are included.
 - No external database, cloud storage, helper entity, or `configuration.yaml` entry; a Gemini API key is needed only for the optional recipe feature.
 
 ## Data and security
 
-The integration stores inventory in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. Inventory data is not sent anywhere during normal use. Only when the user explicitly presses **Generate recipes** does the integration send active stock item names, quantities, units, categories, and freezer names to the Google Gemini API. The movement log and item identifiers are not sent. The Gemini API key is stored in the Home Assistant config-entry options and is used only by the backend; it is never exposed to the browser. The key is masked in the options form, but the integration does not provide application-level encryption for Home Assistant's local config-entry storage.
+The integration stores inventory and the shared shopping list in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. Inventory data is not sent anywhere during normal use. Only when the user explicitly presses **Generate recipes** does the integration send active stock item names, quantities, units, categories, and freezer names to the Google Gemini API. The movement log and item identifiers are not sent. The Gemini API key is stored in the Home Assistant config-entry options and is used only by the backend; it is never exposed to the browser. The key is masked in the options form, but the integration does not provide application-level encryption for Home Assistant's local config-entry storage.
 
 The repository must be public for installation as a custom Marketplace repository. This exposes the source code, not the contents of your freezer. The Marketplace's GitHub connection reads the public repository; it does not receive access to the Home Assistant inventory.
 
@@ -67,7 +69,7 @@ No YAML configuration is required.
 
 ## Backup and restore
 
-Use **Export data (JSON)** in the panel to download a portable backup. **Restore backup** replaces the current inventory and movement log with the validated contents of the selected file. The original standalone HTML app's JSON export (an array of items) is also accepted.
+Use **Export data (JSON)** in the panel to download a portable backup. **Restore backup** replaces the current inventory and movement log and restores the shopping list when the backup includes it. The original standalone HTML app's JSON export (an array of items) is also accepted.
 
 A full Home Assistant backup should also be kept. The JSON export is an additional, portable inventory backup.
 
@@ -142,7 +144,7 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.7.0
+### Előkészített következő verzió: 1.7.0
 
 Az 1.7.0 verzióban megjelent a termékek gyors újbóli felvétele, a legfeljebb két hiányzó hozzávalóval is működő receptajánló és a közös, helyben tárolt bevásárlólista. A részletes változáslista a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
 
