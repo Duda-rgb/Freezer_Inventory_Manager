@@ -1,6 +1,9 @@
 {
   "domain": "fagyaszto",
   "name": "Freezer Inventory Manager",
+  "categories": [
+    "productivity_information.shopping_groceries"
+  ],
   "codeowners": [
     "@Duda-rgb"
   ],
