@@ -16,7 +16,7 @@ The image below is an illustrative preview of the Home Assistant panel and its m
 
 Published versions and release notes are available on the [GitHub Releases page](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases). The canonical project version is stored in `VERSION` and checked against the Home Assistant manifest and frontend asset version by automated tests.
 
-**Next release candidate: 1.7.3 (not published yet). Optional package-size metadata is stored separately from stock quantity; the base panel also supports an optional embedded Premium extension without a second sidebar.** Inventory totals are now split by unit (kg, g, pieces, packs, litres, servings); only units with items in stock are shown. Different units are never added together. See the [1.7.2 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.3).
+**Latest release: 1.7.3. Optional package-size metadata is stored separately from stock quantity; the base panel also supports an optional embedded Premium extension without a second sidebar.** Inventory totals are now split by unit (kg, g, pieces, packs, litres, servings); only units with items in stock are shown. Different units are never added together. See the [1.7.2 release notes](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.7.3).
 
 ## Features
 
@@ -144,7 +144,7 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Következő kiadás: 1.7.3 (még nincs közzétéve)
+### Legfrissebb kiadás: 1.7.3
 
 A készletösszesítés külön mutatja az aktív termékek mennyiségét mértékegységenként (kg, g, db, csomag, liter, adag). Csak a ténylegesen használt, pozitív készlettel rendelkező egységek jelennek meg; különböző mértékegységek nem adódnak össze. A verziókövetés automatikus ellenőrzése a CHANGELOG és a README magyar és angol verziójelölését is összeveti a központi VERSION fájllal.
 
