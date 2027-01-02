@@ -72,6 +72,12 @@ def _validate_item(payload: Any, *, allow_zero: bool = False, keep_id: bool = Fa
         raise InputError("A szekció-azonosító hibás.")
     if drawer_id and drawer_ids is not None and drawer_id not in drawer_ids:
         raise InputError("A kiválasztott szekció nem ehhez a fagyasztóhoz tartozik.")
+    package_text = payload.get("package_text", "")
+    if not isinstance(package_text, str) or len(package_text) > 80:
+        raise InputError("A kiszerelés legfeljebb 80 karakter lehet.")
+    barcode = payload.get("barcode", "")
+    if not isinstance(barcode, str) or (barcode and not re.fullmatch(r"[0-9]{8,14}", barcode)):
+        raise InputError("A vonalkód formátuma hibás.")
     return {
         "id": item_id, "name": name.strip(), "freezer_id": freezer_id, "drawer_id": drawer_id,
         "qty": _number(payload.get("qty"), "Mennyiség", allow_zero=allow_zero),
@@ -79,6 +85,8 @@ def _validate_item(payload: Any, *, allow_zero: bool = False, keep_id: bool = Fa
         "stored": _date_value(payload.get("stored", ""), "betárolás"),
         "bestBefore": _date_value(payload.get("bestBefore", ""), "minőségmegőrzés"),
         "category": category,
+        "package_text": package_text.strip(),
+        "barcode": barcode,
     }
 
 
