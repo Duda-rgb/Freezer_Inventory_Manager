@@ -1,3 +1,13 @@
+## 1.7.4
+
+### Javítva
+- A Premium kiegészítő mostantól újrapróbálja a csatlakozást, ha a Home Assistant a fő készletpanelt a Premium API indulása előtt tölti be.
+- A Premium felület csak akkor jelzi a csatlakozást késznek, ha ténylegesen beillesztette a kezelőelemeket a meglévő termékfelvételi űrlapba.
+- A sikertelen első betöltés többé nem tiltja le végleg a Premium funkciókat; az integráció 5 másodpercenként újrapróbálkozik.
+
+### Frissítés után
+- A verzió frissítése és a Home Assistant újraindítása szükséges; a meglévő készletadatok és licencbeállítások megmaradnak.
+
 ## 1.7.3
 
 ### Hozzáadva
