@@ -81,7 +81,10 @@
     }
     set hass(value) {
       this._hass = value;
-      if (value && !this.loaded) { this.loaded = true; this.refresh(); this.attachPremiumFeatures(); }
+      if (value && !this.loaded) { this.loaded = true; this.refresh(); }
+      // The Premium config entry may finish loading after this panel receives
+      // its first hass object. Retry until the authenticated endpoint is ready.
+      if (value && !this.premiumAttached) this.attachPremiumFeatures();
     }
     get hass() { return this._hass; }
     connectedCallback() {
@@ -104,11 +107,14 @@
       }
     }
     async attachPremiumFeatures() {
-      if (!this.hass || this.premiumUnavailable || this.premiumAttachPromise) return;
+      if (!this.hass || this.premiumAttached || this.premiumAttachPromise) return;
       this.premiumAttachPromise = (async () => {
         try {
           const entitlement = await this.hass.callApi("GET", "/api/fagyaszto_premium/license");
-          if (!entitlement?.valid) return;
+          if (!entitlement?.valid) {
+            this.premiumLicenseInvalid = true;
+            return;
+          }
           if (!window.FagyasztoPremiumEnhancer) {
             await new Promise((resolve, reject) => {
               const script = document.createElement("script");
@@ -122,9 +128,18 @@
           if (!this.shadowRoot.querySelector("#form")) {
             await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
           }
-          window.FagyasztoPremiumEnhancer?.attach(this, entitlement);
-        } catch (_) {
-          this.premiumUnavailable = true;
+          if (!this.shadowRoot.querySelector("#form")) throw new Error("A termékfelvételi űrlap még nem áll készen.");
+          const attached = window.FagyasztoPremiumEnhancer?.attach(this, entitlement);
+          if (!attached) throw new Error("A Premium felület nem tudott csatlakozni a termékfelvételi űrlaphoz.");
+          this.premiumAttached = true;
+        } catch (error) {
+          if (!this.premiumLicenseInvalid && this.isConnected && !this.premiumRetryTimer) {
+            this.premiumRetryTimer = window.setTimeout(() => {
+              this.premiumRetryTimer = null;
+              this.attachPremiumFeatures();
+            }, 5000);
+          }
+          console.warn("[Freezer Inventory Manager] Premium betöltése még nem sikerült; újrapróbálkozás 5 másodperc múlva.", error);
         } finally {
           this.premiumAttachPromise = null;
         }
