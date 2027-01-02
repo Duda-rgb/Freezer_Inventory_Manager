@@ -1,3 +1,20 @@
+## 1.7.0
+
+### Hozzáadva
+- A készletlistában az **Újra felvesz** gomb a kiválasztott termék adataival előtölti az új termék űrlapját. A mennyiség 1-re, a betárolás dátuma a mai napra áll; a lejárati dátum üresen marad, minden mező módosítható mentés előtt.
+- A Gemini receptajánló legfeljebb két hiányzó vagy részben hiányzó hozzávalót is tartalmazó receptet javasolhat. A szerveroldali ellenőrzés kiszámítja a hiányzó mennyiséget; három vagy több hiányzó összetevő esetén a receptet elutasítja.
+- A hiányzó hozzávalók automatikusan bekerülnek a Home Assistantban tárolt, több felhasználó között szinkronizált bevásárlólistára. A tételek megjelölhetők beszerzettként vagy törölhetők.
+- A JSON-mentés és -visszatöltés a bevásárlólistát is kezeli; régebbi mentések továbbra is visszatölthetők.
+
+### Módosítva
+- A receptkártyák külön jelzik, hogy minden hozzávaló rendelkezésre áll-e, vagy melyik mennyiség hiányzik.
+- Több recept ugyanazon hiányzó alapanyagát a bevásárlólista alternatív receptekhez tartozó mennyiségek közül a nagyobb értékkel tartja nyilván, nem adja össze az alternatív receptek mennyiségeit.
+
+### Adatvédelem és kompatibilitás
+- A bevásárlólista a Home Assistant helyi, meglévő integrációs tárhelyén tárolódik; nincs új külső szolgáltatás vagy adatbázis.
+- A korábbi készletadatok megmaradnak. A bevásárlólista új mezőként, üres alapértelmezett értékkel kerül a meglévő tárolt adatok mellé.
+- A Gemini továbbra is csak a felhasználó kézi kérésére kapja meg a receptgeneráláshoz szükséges aktív készletadatokat.
+
 ## 1.6.7
 - A GitHub-kiadás verziótagje a ténylegesen közzétett forráskód- és dokumentációs commitra mutat.
 - A kiadási ellenőrzések kiegészültek a helykezelési adatvesztést vizsgáló regressziós tesztekkel és a frontend JavaScript szintaktikai ellenőrzésével.

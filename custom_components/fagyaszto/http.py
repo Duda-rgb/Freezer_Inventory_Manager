@@ -494,6 +494,23 @@ class FagyasztoImportView(BaseFagyasztoView):
             if len(ids) != len(set(ids)):
                 raise InputError("A mentésben ismétlődő termékazonosító található.")
             log = [_validate_log_event(event) for event in raw_log]
+            raw_shopping = payload.get("shopping_list", [])
+            if not isinstance(raw_shopping, list) or len(raw_shopping) > 200:
+                raise InputError("A bevásárlólista hibás vagy túl nagy.")
+            shopping_list = []
+            for row in raw_shopping:
+                if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
+                        or not isinstance(row.get("name"), str) or not row["name"].strip()
+                        or len(row["name"]) > 70 or row.get("unit") not in UNITS
+                        or isinstance(row.get("qty"), bool) or not isinstance(row.get("qty"), (int, float))
+                        or not math.isfinite(row["qty"]) or not 0 < row["qty"] <= 1_000_000
+                        or not isinstance(row.get("checked", False), bool)):
+                    raise InputError("A bevásárlólista egyik tétele érvénytelen.")
+                shopping_list.append({
+                    "id": row["id"], "name": row["name"].strip(),
+                    "qty": round(float(row["qty"]), 3), "unit": row["unit"],
+                    "checked": row.get("checked", False), "created_at": row.get("created_at", utc_now()),
+                })
             custom_freezers = [freezer for freezer in freezers if not freezer.get("legacy")]
             legacy_ids = {freezer["id"] for freezer in freezers if freezer.get("legacy")}
             if custom_freezers and legacy_ids:
@@ -504,5 +521,5 @@ class FagyasztoImportView(BaseFagyasztoView):
                 freezers = custom_freezers
         except InputError as err:
             return _json_error(str(err))
-        data = {"schema_version": 2, "freezers": freezers, "items": items, "log": log}
+        data = {"schema_version": 2, "freezers": freezers, "items": items, "log": log, "shopping_list": shopping_list}
         return web.json_response(await self.store.async_replace(data))

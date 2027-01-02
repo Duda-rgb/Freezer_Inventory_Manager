@@ -21,6 +21,7 @@ Published versions and release notes are available on the [GitHub Releases page]
 ## Features
 
 - Add, edit, and delete products.
+- Re-add an existing product with one click: the new-item form is prefilled with its details and storage location; quantity and dates can be adjusted before saving.
 - Create, rename, and delete freezer locations with your own names; when deleting a non-empty freezer, move its products to another selected freezer without losing stock.
 - Each inventory item displays its freezer and section names; sections can be named freely, renamed, and deleted. Deleting a section keeps its products and removes only the section assignment.
 - Existing inventory is preserved during migration. Legacy default locations are hidden and their products are assigned to the first user-named freezer.
@@ -31,15 +32,16 @@ Published versions and release notes are available on the [GitHub Releases page]
 - Keep an inventory movement log (up to 5,000 events).
 - Export and restore a JSON backup.
 - Synchronize multiple signed-in Home Assistant clients through the Home Assistant API; open panels automatically refresh shared data every five seconds.
-- Optional, manually triggered Gemini AI recipe recommendations using all active freezer stock.
-- Strict server-side recipe validation rejects any recipe with a missing ingredient or insufficient quantity.
+- Optional, manually triggered Gemini AI recipe recommendations using all active freezer stock, including recipes with up to two missing ingredients.
+- A shared, Home Assistant-local shopping list where missing ingredients can be marked as purchased or deleted.
+- Server-side recipe validation allows up to two missing or insufficient ingredients, calculates the exact shortfall, and adds missing quantities to a shared shopping list.
 - Recipe cards show estimated kcal per serving and complete recipe, plus protein, carbohydrates, fat, and fiber per serving.
 - Temporary Gemini overload and network failures are retried automatically up to two times. No calorie goals, meal logs, or personal nutrition profiles are included.
 - No external database, cloud storage, helper entity, or `configuration.yaml` entry; a Gemini API key is needed only for the optional recipe feature.
 
 ## Data and security
 
-The integration stores inventory in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. Inventory data is not sent anywhere during normal use. Only when the user explicitly presses **Generate recipes** does the integration send active stock item names, quantities, units, categories, and freezer names to the Google Gemini API. The movement log and item identifiers are not sent. The Gemini API key is stored in the Home Assistant config-entry options and is used only by the backend; it is never exposed to the browser. The key is masked in the options form, but the integration does not provide application-level encryption for Home Assistant's local config-entry storage.
+The integration stores inventory and the shared shopping list in Home Assistant's versioned `.storage` store at `/config/.storage/fagyaszto_inventory`. The browser uses device-local `localStorage` only to preserve an unfinished form draft; inventory data itself remains exclusively in Home Assistant storage. All API views require Home Assistant authentication. Inventory data is not sent anywhere during normal use. Only when the user explicitly presses **Generate recipes** does the integration send active stock item names, quantities, units, categories, and freezer names to the Google Gemini API. The movement log and item identifiers are not sent. The Gemini API key is stored in the Home Assistant config-entry options and is used only by the backend; it is never exposed to the browser. The key is masked in the options form, but the integration does not provide application-level encryption for Home Assistant's local config-entry storage.
 
 The repository must be public for installation as a custom Marketplace repository. This exposes the source code, not the contents of your freezer. The Marketplace's GitHub connection reads the public repository; it does not receive access to the Home Assistant inventory.
 
@@ -67,7 +69,7 @@ No YAML configuration is required.
 
 ## Backup and restore
 
-Use **Export data (JSON)** in the panel to download a portable backup. **Restore backup** replaces the current inventory and movement log with the validated contents of the selected file. The original standalone HTML app's JSON export (an array of items) is also accepted.
+Use **Export data (JSON)** in the panel to download a portable backup. **Restore backup** replaces the current inventory and movement log and restores the shopping list when the backup includes it. The original standalone HTML app's JSON export (an array of items) is also accepted.
 
 A full Home Assistant backup should also be kept. The JSON export is an additional, portable inventory backup.
 
@@ -142,7 +144,11 @@ Példa:
 - A korábbi termék-hozzárendelések és készletmennyiségek megmaradnak.
 ```
 
-### Legfrissebb kiadás: 1.6.7
+### Előkészített következő verzió: 1.7.0
+
+Az 1.7.0 verzióban megjelent a termékek gyors újbóli felvétele, a legfeljebb két hiányzó hozzávalóval is működő receptajánló és a közös, helyben tárolt bevásárlólista. A részletes változáslista a [CHANGELOG.md](CHANGELOG.md) fájlban olvasható.
+
+### Korábbi kiadás: 1.6.7
 
 A fagyasztók és a szekciók átnevezhetők és törölhetők. A szekció törlésekor a termékek a fagyasztóban maradnak, csak a szekció-hozzárendelésük szűnik meg. Nem üres fagyasztó törlésekor a felhasználó választ célfagyasztót; a termékek oda kerülnek át, készletveszteség nélkül. A teljes verziónkénti változáslista a [GitHub Releases oldalon](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases) található; a [legfrissebb 1.6.7-es kiadás részletei közvetlenül is megnyithatók](https://github.com/Duda-rgb/Freezer_Inventory_Manager/releases/tag/v1.6.7).
 
@@ -168,6 +174,7 @@ A teljes, kiadásonkénti változáslista a [CHANGELOG.md](https://github.com/Du
 - A termékek külön „Halak” kategóriába sorolhatók.
 - A több bejelentkezett Home Assistant-felhasználó által használt panelek 5 másodpercenként automatikusan frissítik a közös készlet- és szekcióadatokat; az aktív űrlapmezőket a háttérfrissítés nem írja felül.
 - Termékek felvétele, szerkesztése és törlése.
+- Egy meglévő termék egy gombnyomással újra felvehető az előtöltött adataival; a mennyiség és dátumok mentés előtt módosíthatók.
 - Saját nevű fagyasztók létrehozása, termékek hozzárendelése és készletszűrés fagyasztónként.
 - A készletlistában minden terméknél látható a fagyasztó és a szekció neve; szekció hiányában a „Nincs megadva” felirat jelenik meg.
 - A korábbi készletadatok megmaradnak; a régi alapértelmezett fagyasztók rejtve maradnak, termékeik az első saját nevű fagyasztóhoz kerülnek.
@@ -178,15 +185,16 @@ A teljes, kiadásonkénti változáslista a [CHANGELOG.md](https://github.com/Du
 - Készletmozgási napló, legfeljebb 5000 eseménnyel.
 - JSON-export és ellenőrzött visszatöltés.
 - Több, Home Assistantba bejelentkezett eszköz közös készletet lát.
-- Opcionális, kizárólag kézzel indítható Gemini AI receptajánló az összes fagyasztó aktív készlete alapján.
-- Szigorú szerveroldali ellenőrzés: hiányzó hozzávaló vagy elégtelen mennyiség esetén a recept nem jelenik meg.
+- Opcionális, kizárólag kézzel indítható Gemini AI receptajánló az összes fagyasztó aktív készlete alapján; legfeljebb két hiányzó hozzávalóval is ajánlhat receptet.
+- Közös, Home Assistant-helyi bevásárlólista, amelyen a hiányzó hozzávalók beszerzettként megjelölhetők vagy törölhetők.
+- Szerveroldali receptellenőrzés: legfeljebb két hiányzó vagy elégtelen mennyiségű hozzávalót enged, ezek pontos hiánya megjelenik és a közös bevásárlólistára kerül.
 - A receptkártyákon megjelennek a becsült energiaértékek adagonként és a teljes receptre, valamint a fehérje, szénhidrát, zsír és rost adagonként.
 - Átmeneti Gemini-túlterhelés vagy hálózati hiba esetén a rendszer legfeljebb két automatikus újrapróbálkozást végez. Nincs kalóriacél, étkezési napló vagy személyes táplálkozási profil.
 - Nincs külső adatbázis, felhőtárhely, segédentitás vagy `configuration.yaml`-módosítás; Gemini API-kulcs csak az opcionális receptfunkcióhoz szükséges.
 
 ### Adattárolás és biztonság
 
-A készlet a Home Assistant saját, verziózott `.storage` adattárolójába kerül: `/config/.storage/fagyaszto_inventory`. A böngésző `localStorage`-ot kizárólag a félbehagyott űrlap piszkozatának megőrzésére használja; a készletadatok továbbra is kizárólag a Home Assistant tárhelyére kerülnek. Minden API-végpont Home Assistant-hitelesítést követel. Normál használatkor a készletadatok nem hagyják el a Home Assistantot. Kizárólag a **Receptek generálása** gomb kézi megnyomásakor küldi el az integráció az aktív készlettételek nevét, mennyiségét, mértékegységét, kategóriáját és a fagyasztó nevét a Google Gemini API-nak. A készletmozgási napló és a termékazonosítók nem kerülnek továbbításra. A Gemini API-kulcs a Home Assistant integráció beállításai között tárolódik, és kizárólag a szerveroldali kód használja; a böngésző nem kapja meg. A beállítási felületen a kulcs maszkolt, de az integráció nem biztosít külön alkalmazásszintű titkosítást a Home Assistant helyi konfigurációs tárhelyén.
+A készlet és a közös bevásárlólista a Home Assistant saját, verziózott `.storage` adattárolójába kerül: `/config/.storage/fagyaszto_inventory`. A böngésző `localStorage`-ot kizárólag a félbehagyott űrlap piszkozatának megőrzésére használja; a készletadatok továbbra is kizárólag a Home Assistant tárhelyére kerülnek. Minden API-végpont Home Assistant-hitelesítést követel. Normál használatkor a készletadatok nem hagyják el a Home Assistantot. Kizárólag a **Receptek generálása** gomb kézi megnyomásakor küldi el az integráció az aktív készlettételek nevét, mennyiségét, mértékegységét, kategóriáját és a fagyasztó nevét a Google Gemini API-nak. A készletmozgási napló és a termékazonosítók nem kerülnek továbbításra. A Gemini API-kulcs a Home Assistant integráció beállításai között tárolódik, és kizárólag a szerveroldali kód használja; a böngésző nem kapja meg. A beállítási felületen a kulcs maszkolt, de az integráció nem biztosít külön alkalmazásszintű titkosítást a Home Assistant helyi konfigurációs tárhelyén.
 
 A Marketplace egyedi repozitóriumként nyilvános GitHub-tárolót igényel. Ez a program forráskódját teszi nyilvánossá, nem a fagyasztó tartalmát.
 
@@ -214,7 +222,7 @@ YAML-bejegyzés nem szükséges.
 
 ### Mentés és visszatöltés
 
-A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható mentés készíthető. A **Mentés visszatöltése** a kiválasztott fájl ellenőrzött tartalmával lecseréli a jelenlegi készletet és naplót. Az eredeti önálló HTML-alkalmazásból származó JSON-export (termékeket tartalmazó tömb) is visszatölthető.
+A felületen az **Adatok exportálása (JSON)** lehetőséggel hordozható mentés készíthető. A **Mentés visszatöltése** a kiválasztott fájl ellenőrzött tartalmával lecseréli a jelenlegi készletet, naplót és – ha a mentés tartalmazza – a bevásárlólistát. Az eredeti önálló HTML-alkalmazásból származó JSON-export (termékeket tartalmazó tömb) is visszatölthető.
 
 A JSON-export mellett rendszeresen készíts teljes Home Assistant biztonsági mentést is.
 

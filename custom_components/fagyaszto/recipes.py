@@ -6,6 +6,7 @@ import json
 import math
 import re
 import unicodedata
+import uuid
 from datetime import datetime, timezone
 from typing import Any
 
@@ -142,12 +143,10 @@ def _inventory_prompt(snapshot: dict[str, Any]) -> str:
         })
 
     return (
-        "Kizárólag a megadott fagyasztókészletből készíthető recepteket tervezz. "
-        "EXACT SZABÁLY: minden egyes szükséges hozzávalónak szerepelnie kell a "
-        "készletben, azonos néven, és a rendelkezésre álló mennyiségnek elégnek "
-        "kell lennie. Ne feltételezz otthon meglévő sót, olajat, vizet, fűszert, "
-        "lisztet vagy más kamra-alapanyagot sem. Ne használj szinonimát, ne "
-        "nevezz át alapanyagot, és ne hagyj ki egyetlen szükséges összetevőt sem. "
+        "A megadott fagyasztókészlet alapján tervezz recepteket. Minden szükséges "
+        "hozzávalót pontosan nevezz meg. Ne feltételezz otthon meglévő sót, olajat, "
+        "vizet, fűszert, lisztet vagy más kamra-alapanyagot. Ne használj szinonimát, "
+        "és nevezd meg az összes szükséges összetevőt. "
         "Az ingredient name mezőbe a készletben szereplő pontos terméknevet írd. "
         "Az ingredient unit csak a megadott mértékegységek egyike lehet: "
         + ", ".join(UNITS)
@@ -161,8 +160,12 @@ def _inventory_prompt(snapshot: dict[str, Any]) -> str:
         "rost g/adag. A becslés a hozzávalók és mennyiségek alapján készüljön, "
         "ne állítsd laboratóriumi pontosságúnak. A teljes recept kcal-értéke "
         "legyen összhangban az adagok számával és a kcal/adag értékkel. "
-        "Ha nincs megfelelő recept, üres recipes tömböt adj. "
-        "Ne adj bevásárlólistát és ne adj olyan receptet, amelyhez hiányzik bármi.\n\n"
+        "Legfeljebb KÉT különböző hozzávaló hiányozhat vagy lehet hiányos egy "
+        "receptben. Ezeket is tüntesd fel a hozzávalók között a teljes szükséges "
+        "mennyiséggel; a szerver ellenőrzi és kiszámítja a hiányzó részt. Három "
+        "vagy több hiányzó összetevő esetén ne adj receptet. A hiányzó tételeket "
+        "ne rejtsd el és ne helyettesítsd más alapanyaggal. Ha nincs megfelelő "
+        "recept, üres recipes tömböt adj.\n\n"
         "A készlet JSON formátumban:\n"
         + json.dumps(stock, ensure_ascii=False)
     )
@@ -173,42 +176,30 @@ def _validate_recipe(
     snapshot: dict[str, Any],
     freezer_names: dict[str, str],
 ) -> dict[str, Any] | None:
-    """Reject the entire recipe unless every ingredient exists in sufficient quantity."""
+    """Validate recipe data and allow at most two missing ingredients."""
     if not isinstance(recipe, dict):
         return None
-    title = recipe.get("title")
-    description = recipe.get("description")
-    difficulty = recipe.get("difficulty")
-    prep_minutes = recipe.get("prep_minutes")
-    servings = recipe.get("servings")
-    ingredients = recipe.get("ingredients")
-    steps = recipe.get("steps")
+    title, description = recipe.get("title"), recipe.get("description")
+    difficulty, prep_minutes = recipe.get("difficulty"), recipe.get("prep_minutes")
+    servings, ingredients, steps = recipe.get("servings"), recipe.get("ingredients"), recipe.get("steps")
     nutrition = recipe.get("nutrition")
     nutrition_limits = {
-        "kcal_per_serving": 20000,
-        "kcal_total": 100000,
-        "protein_g_per_serving": 2000,
-        "carbs_g_per_serving": 2000,
-        "fat_g_per_serving": 2000,
-        "fiber_g_per_serving": 2000,
+        "kcal_per_serving": 20000, "kcal_total": 100000,
+        "protein_g_per_serving": 2000, "carbs_g_per_serving": 2000,
+        "fat_g_per_serving": 2000, "fiber_g_per_serving": 2000,
     }
-
     if (
         not isinstance(nutrition, dict)
-        or any(
-            isinstance(nutrition.get(field), bool)
+        or any(isinstance(nutrition.get(field), bool)
             or not isinstance(nutrition.get(field), (int, float))
             or not math.isfinite(nutrition[field])
             or not 0 <= nutrition[field] <= limit
-            for field, limit in nutrition_limits.items()
-        )
+            for field, limit in nutrition_limits.items())
         or not isinstance(title, str) or not title.strip() or len(title) > 120
         or not isinstance(description, str) or not description.strip() or len(description) > 500
         or difficulty not in {"Könnyű", "Közepes", "Haladó"}
-        or isinstance(prep_minutes, bool) or not isinstance(prep_minutes, int)
-        or not 1 <= prep_minutes <= 600
-        or isinstance(servings, bool) or not isinstance(servings, int)
-        or not 1 <= servings <= 20
+        or isinstance(prep_minutes, bool) or not isinstance(prep_minutes, int) or not 1 <= prep_minutes <= 600
+        or isinstance(servings, bool) or not isinstance(servings, int) or not 1 <= servings <= 20
         or not isinstance(ingredients, list) or not 1 <= len(ingredients) <= 40
         or not isinstance(steps, list) or not 3 <= len(steps) <= 20
         or any(not isinstance(step, str) or not step.strip() or len(step) > 1000 for step in steps)
@@ -230,22 +221,18 @@ def _validate_recipe(
         if base is None:
             continue
         inventory.setdefault(_normalize_name(item["name"]), []).append({
-            "name": item["name"],
-            "unit": unit,
-            "base_type": base[0],
-            "base_qty": base[1],
-            "original_qty": quantity,
+            "name": item["name"], "unit": unit, "base_type": base[0],
+            "base_qty": base[1], "original_qty": quantity,
             "freezer": freezer_names.get(item.get("freezer_id"), "Ismeretlen fagyasztó"),
         })
 
     verified_ingredients = []
+    missing_by_key: dict[tuple[str, str], dict[str, Any]] = {}
     consumed: dict[tuple[str, str], float] = {}
     for ingredient in ingredients:
         if not isinstance(ingredient, dict):
             return None
-        name = ingredient.get("name")
-        unit = ingredient.get("unit")
-        qty = ingredient.get("qty")
+        name, unit, qty = ingredient.get("name"), ingredient.get("unit"), ingredient.get("qty")
         if (
             not isinstance(name, str) or not name.strip() or len(name) > 70
             or unit not in UNITS
@@ -253,45 +240,45 @@ def _validate_recipe(
             or not math.isfinite(qty) or qty <= 0 or qty > 1_000_000
         ):
             return None
-
         requested_base = _base_quantity(float(qty), unit)
         if requested_base is None:
             return None
-        matches = inventory.get(_normalize_name(name), [])
+
+        key = (_normalize_name(name), requested_base[0])
+        matches = inventory.get(key[0], [])
         compatible = [row for row in matches if row["base_type"] == requested_base[0]]
         available_base = sum(row["base_qty"] for row in compatible)
-        consumption_key = (_normalize_name(name), requested_base[0])
-        total_requested = consumed.get(consumption_key, 0.0) + requested_base[1]
-        if available_base + 1e-8 < total_requested:
-            return None
-        consumed[consumption_key] = total_requested
+        remaining_base = max(0.0, available_base - consumed.get(key, 0.0))
+        missing_base = max(0.0, requested_base[1] - remaining_base)
+        consumed[key] = consumed.get(key, 0.0) + min(requested_base[1], remaining_base)
+
+        missing_qty = round(_display_quantity(missing_base, unit), 3)
+        if missing_qty > 0:
+            missing_key = (_normalize_name(name), unit)
+            existing = missing_by_key.get(missing_key)
+            if existing:
+                existing["qty"] = round(existing["qty"] + missing_qty, 3)
+            else:
+                missing_by_key[missing_key] = {"name": name.strip(), "qty": missing_qty, "unit": unit}
 
         verified_ingredients.append({
-            "name": name.strip(),
-            "qty": round(float(qty), 3),
-            "unit": unit,
+            "name": name.strip(), "qty": round(float(qty), 3), "unit": unit,
             "available_qty": round(_display_quantity(available_base, unit), 3),
+            "missing_qty": missing_qty,
             "sources": [
-                {
-                    "freezer": row["freezer"],
-                    "qty": row["original_qty"],
-                    "unit": row["unit"],
-                }
+                {"freezer": row["freezer"], "qty": row["original_qty"], "unit": row["unit"]}
                 for row in compatible
             ],
         })
 
+    missing = list(missing_by_key.values())
+    if len(missing) > 2:
+        return None
     return {
-        "title": title.strip(),
-        "description": description.strip(),
-        "prep_minutes": prep_minutes,
-        "servings": servings,
-        "difficulty": difficulty,
-        "nutrition": {
-            field: round(float(nutrition[field]), 1)
-            for field in nutrition_limits
-        },
-        "ingredients": verified_ingredients,
+        "title": title.strip(), "description": description.strip(),
+        "prep_minutes": prep_minutes, "servings": servings, "difficulty": difficulty,
+        "nutrition": {field: round(float(nutrition[field]), 1) for field in nutrition_limits},
+        "ingredients": verified_ingredients, "missing_ingredients": missing,
         "steps": [step.strip() for step in steps],
     }
 
@@ -344,8 +331,9 @@ class FagyasztoRecipesView(HomeAssistantView):
                 "parts": [{
                     "text": (
                         "Te egy precíz, magyar nyelvű szakács és recepttervező vagy. "
-                        "A felhasználó szigorú készletalapú, EXACT receptmódot választott. "
-                        "Soha ne találj ki vagy feltételezz hiányzó hozzávalót."
+                        "A felhasználó készletalapú, rugalmas receptmódot választott. "
+                        "Legfeljebb két hiányzó összetevő engedélyezett, ezeket pontosan "
+                        "sorold fel, és ne feltételezz kamra-alapanyagokat."
                     )
                 }]
             },
@@ -449,9 +437,30 @@ class FagyasztoRecipesView(HomeAssistantView):
             if len(accepted) >= _MAX_RECIPES:
                 break
 
+        missing_rows = [item for recipe in accepted for item in recipe.get("missing_ingredients", [])]
+        if missing_rows:
+            def save_missing(data: dict[str, Any]) -> None:
+                rows = data.setdefault("shopping_list", [])
+                for missing in missing_rows:
+                    key = (_normalize_name(missing["name"]), missing["unit"])
+                    existing = next((row for row in rows
+                        if _normalize_name(str(row.get("name", ""))) == key[0]
+                        and row.get("unit") == key[1] and not row.get("checked")), None)
+                    if existing:
+                        # Suggested recipes are alternatives: keep the larger quantity, not their sum.
+                        existing["qty"] = round(max(float(existing.get("qty", 0)), missing["qty"]), 3)
+                    elif len(rows) < 200:
+                        rows.append({
+                            "id": str(uuid.uuid4()), "name": missing["name"],
+                            "qty": missing["qty"], "unit": missing["unit"],
+                            "checked": False, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        })
+            await self.store.async_mutate(save_missing)
+
         return web.json_response({
             "recipes": accepted,
             "rejected_count": rejected,
+            "shopping_list": (await self.store.async_snapshot()).get("shopping_list", []),
             "model": GEMINI_MODEL,
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })

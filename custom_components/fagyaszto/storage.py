@@ -8,7 +8,7 @@ from typing import Any, Callable
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
-from .const import LEGACY_FREEZERS, STORAGE_KEY, STORAGE_VERSION
+from .const import LEGACY_FREEZERS, STORAGE_KEY, STORAGE_VERSION, UNITS
 
 def utc_now() -> str:
     """Return the current UTC time as an ISO-8601 string."""
@@ -19,7 +19,7 @@ class InventoryStore:
     def __init__(self, hass: HomeAssistant) -> None:
         self._store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._lock = asyncio.Lock()
-        self._data: dict[str, Any] = {"schema_version": 2, "freezers": [], "items": [], "log": [], "updated_at": None}
+        self._data: dict[str, Any] = {"schema_version": 2, "freezers": [], "items": [], "log": [], "shopping_list": [], "updated_at": None}
 
     async def async_load(self) -> None:
         """Load data and preserve old stock without exposing default locations."""
@@ -28,6 +28,8 @@ class InventoryStore:
             return
         if (not isinstance(loaded, dict) or not isinstance(loaded.get("items"), list)
                 or not isinstance(loaded.get("log", []), list)
+                or not isinstance(loaded.get("shopping_list", []), list)
+                or len(loaded.get("shopping_list", [])) > 200
                 or len(loaded.get("items", [])) > 10000 or len(loaded.get("log", [])) > 5000):
             raise HomeAssistantError("A Freezer Inventory Manager tárolt adatai hibásak; az eredeti fájl megőrzése érdekében a betöltés leállt.")
         for item in loaded["items"]:
@@ -36,6 +38,14 @@ class InventoryStore:
                     or not isinstance(item.get("qty"), (int, float)) or not math.isfinite(item["qty"])
                     or not isinstance(item.get("unit"), str) or not isinstance(item.get("category"), str)):
                 raise HomeAssistantError("A Freezer Inventory Manager készletében hibás tétel található; az eredeti adatok megőrzése érdekében a betöltés leállt.")
+        for row in loaded.get("shopping_list", []):
+            if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
+                    or not isinstance(row.get("name"), str) or not row["name"].strip()
+                    or len(row["name"]) > 70 or row.get("unit") not in UNITS
+                    or isinstance(row.get("qty"), bool) or not isinstance(row.get("qty"), (int, float))
+                    or not math.isfinite(row["qty"]) or not 0 < row["qty"] <= 1_000_000
+                    or not isinstance(row.get("checked", False), bool)):
+                raise HomeAssistantError("A Freezer Inventory Manager bevásárlólistája hibás; az eredeti adatok megőrzése érdekében a betöltés leállt.")
         raw_freezers = loaded.get("freezers", [])
         if not isinstance(raw_freezers, list):
             raise HomeAssistantError("A Freezer Inventory Manager fagyasztólistája hibás.")
@@ -65,7 +75,7 @@ class InventoryStore:
             for item in loaded["items"]:
                 if item.get("freezer_id") in legacy_ids: item["freezer_id"] = target_id
             freezers = custom
-        self._data = {"schema_version": 2, "freezers": freezers, "items": loaded["items"], "log": loaded.get("log", [])[-5000:], "updated_at": loaded.get("updated_at")}
+        self._data = {"schema_version": 2, "freezers": freezers, "items": loaded["items"], "log": loaded.get("log", [])[-5000:], "shopping_list": loaded.get("shopping_list", [])[-200:], "updated_at": loaded.get("updated_at")}
 
     async def async_snapshot(self) -> dict[str, Any]:
         async with self._lock: return deepcopy(self._data)
@@ -75,6 +85,7 @@ class InventoryStore:
             candidate = deepcopy(data)
             candidate["schema_version"] = 2
             candidate["log"] = candidate.get("log", [])[-5000:]
+            candidate["shopping_list"] = candidate.get("shopping_list", [])[-200:]
             candidate["updated_at"] = utc_now()
             await self._store.async_save(candidate)
             self._data = candidate
@@ -86,6 +97,7 @@ class InventoryStore:
             mutator(candidate)
             candidate["schema_version"] = 2
             candidate["log"] = candidate.get("log", [])[-5000:]
+            candidate["shopping_list"] = candidate.get("shopping_list", [])[-200:]
             candidate["updated_at"] = utc_now()
             await self._store.async_save(candidate)
             self._data = candidate
