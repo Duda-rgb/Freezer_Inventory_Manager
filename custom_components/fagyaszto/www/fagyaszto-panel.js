@@ -118,7 +118,7 @@
           if (!window.FagyasztoPremiumEnhancer) {
             await new Promise((resolve, reject) => {
               const script = document.createElement("script");
-              script.src = "/fagyaszto_premium/premium-enhancer.js?v=0.4.0-dev";
+              script.src = "/fagyaszto_premium/premium-enhancer.js?v=0.4.1-dev";
               script.async = true;
               script.onload = resolve;
               script.onerror = () => reject(new Error("A Premium kiegészítő felülete nem tölthető be."));
